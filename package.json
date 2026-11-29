@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "stages": "tsx scripts/generate-stages.ts"
+    "stages": "tsx scripts/generate-stages.ts",
+    "fixtures": "tsx scripts/export-fixtures.ts"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",

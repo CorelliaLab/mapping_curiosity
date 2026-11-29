@@ -24,6 +24,7 @@ export type CellSound =
 export const FAR_NOTE = 48; // C3, played softly with a sine
 export const FAR_GAIN = 0.08;
 export const FULL_GAIN = 0.28;
+const TIE_EPS = 1e-9;
 
 /** How many notes of a motif of `len` notes a cell `hops` away plays, given the reach. */
 export function fragmentLength(len: number, hops: number, reach: number): number {
@@ -37,10 +38,11 @@ export function computeField(world: CubeSphere, landmarks: readonly FieldLandmar
   return world.cells.map((cell) => {
     if (landmarks.length === 0) return { kind: 'far', landmark: -1, hops: Infinity, notes: 0, gain: FAR_GAIN, brightness: 0 };
     // Nearest landmark by hops; ties broken by great-circle distance, then by index.
+    // (TIE_EPS makes exact geometric ties resolve by index on every platform.)
     let best = 0;
     for (let k = 1; k < landmarks.length; k++) {
       const dh = hopTables[k][cell.id] - hopTables[best][cell.id];
-      if (dh < 0 || (dh === 0 && world.distance(cell.id, landmarks[k].cell) < world.distance(cell.id, landmarks[best].cell))) {
+      if (dh < 0 || (dh === 0 && world.distance(cell.id, landmarks[k].cell) < world.distance(cell.id, landmarks[best].cell) - TIE_EPS)) {
         best = k;
       }
     }
