@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "t3-c",
+  "tier": 3,
+  "gridSize": 5,
+  "seed": 303,
+  "landmarks": [
+    {
+      "cell": 109,
+      "motif": "drop",
+      "role": "key"
+    },
+    {
+      "cell": 143,
+      "motif": "leap",
+      "role": "key"
+    },
+    {
+      "cell": 93,
+      "motif": "step",
+      "role": "key"
+    },
+    {
+      "cell": 127,
+      "motif": "rise",
+      "role": "signpost"
+    },
+    {
+      "cell": 29,
+      "motif": "echo",
+      "role": "signpost"
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2
+  ],
+  "ordered": false,
+  "clue": {
+    "level": "revoiced"
+  },
+  "field": {
+    "reach": 3
+  },
+  "start": [
+    0.081142,
+    -0.917684,
+    -0.249728,
+    0.298174
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "id": "t5-a",
+  "tier": 5,
+  "gridSize": 5,
+  "seed": 501,
+  "landmarks": [
+    {
+      "cell": 97,
+      "motif": "sigh",
+      "role": "key"
+    },
+    {
+      "cell": 15,
+      "motif": "arch",
+      "role": "key"
+    },
+    {
+      "cell": 142,
+      "motif": "step",
+      "role": "key"
+    },
+    {
+      "cell": 69,
+      "motif": "rise",
+      "role": "key"
+    },
+    {
+      "cell": 113,
+      "motif": "call",
+      "role": "signpost"
+    },
+    {
+      "cell": 31,
+      "motif": "echo",
+      "role": "signpost"
+    },
+    {
+      "cell": 100,
+      "motif": "drop",
+      "role": "signpost"
+    },
+    {
+      "cell": 51,
+      "motif": "valley",
+      "role": "signpost"
+    }
+  ],
+  "sequence": [
+    3,
+    1,
+    2,
+    0
+  ],
+  "ordered": true,
+  "clue": {
+    "level": "partial",
+    "notes": 2
+  },
+  "field": {
+    "reach": 2
+  },
+  "start": [
+    -0.32102,
+    0.630037,
+    -0.32102,
+    0.630037
+  ]
+}

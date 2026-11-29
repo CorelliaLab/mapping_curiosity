@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "t2-b",
+  "tier": 2,
+  "gridSize": 5,
+  "seed": 202,
+  "landmarks": [
+    {
+      "cell": 127,
+      "motif": "valley",
+      "role": "key"
+    },
+    {
+      "cell": 122,
+      "motif": "echo",
+      "role": "key"
+    },
+    {
+      "cell": 5,
+      "motif": "rise",
+      "role": "signpost"
+    }
+  ],
+  "sequence": [
+    0,
+    1
+  ],
+  "ordered": false,
+  "clue": {
+    "level": "literal"
+  },
+  "field": {
+    "reach": 4
+  },
+  "start": [
+    0.32102,
+    -0.630037,
+    -0.32102,
+    0.630037
+  ]
+}

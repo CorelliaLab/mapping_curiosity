@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "t1",
+  "tier": 1,
+  "gridSize": 5,
+  "seed": 101,
+  "landmarks": [
+    {
+      "cell": 124,
+      "motif": "rise",
+      "role": "key"
+    }
+  ],
+  "sequence": [
+    0
+  ],
+  "ordered": false,
+  "clue": {
+    "level": "literal"
+  },
+  "field": {
+    "reach": 4
+  },
+  "start": [
+    -0.046577,
+    0.942894,
+    -0.294074,
+    0.14934
+  ]
+}

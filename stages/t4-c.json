@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "t4-c",
+  "tier": 4,
+  "gridSize": 5,
+  "seed": 403,
+  "landmarks": [
+    {
+      "cell": 4,
+      "motif": "leap",
+      "role": "key"
+    },
+    {
+      "cell": 88,
+      "motif": "drop",
+      "role": "key"
+    },
+    {
+      "cell": 60,
+      "motif": "echo",
+      "role": "key"
+    },
+    {
+      "cell": 119,
+      "motif": "step",
+      "role": "signpost"
+    },
+    {
+      "cell": 6,
+      "motif": "turn",
+      "role": "signpost"
+    },
+    {
+      "cell": 30,
+      "motif": "rise",
+      "role": "signpost"
+    }
+  ],
+  "sequence": [
+    0,
+    2,
+    1
+  ],
+  "ordered": true,
+  "clue": {
+    "level": "partial",
+    "notes": 2
+  },
+  "field": {
+    "reach": 3
+  },
+  "start": [
+    -0.087753,
+    0.79995,
+    -0.120781,
+    0.581198
+  ]
+}

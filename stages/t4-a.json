@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "t4-a",
+  "tier": 4,
+  "gridSize": 5,
+  "seed": 401,
+  "landmarks": [
+    {
+      "cell": 38,
+      "motif": "arch",
+      "role": "key"
+    },
+    {
+      "cell": 78,
+      "motif": "fall",
+      "role": "key"
+    },
+    {
+      "cell": 56,
+      "motif": "valley",
+      "role": "key"
+    },
+    {
+      "cell": 25,
+      "motif": "echo",
+      "role": "signpost"
+    },
+    {
+      "cell": 72,
+      "motif": "step",
+      "role": "signpost"
+    },
+    {
+      "cell": 97,
+      "motif": "leap",
+      "role": "signpost"
+    }
+  ],
+  "sequence": [
+    1,
+    0,
+    2
+  ],
+  "ordered": true,
+  "clue": {
+    "level": "partial",
+    "notes": 2
+  },
+  "field": {
+    "reach": 3
+  },
+  "start": [
+    0.206519,
+    -0.777799,
+    -0.49858,
+    0.322175
+  ]
+}
