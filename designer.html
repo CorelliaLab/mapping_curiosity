@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stage Designer</title>
+    <link rel="stylesheet" href="./src/viewer/viewer.css" />
+    <link rel="stylesheet" href="./src/designer/designer.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <h1>Stage designer</h1>
+        <nav class="nav"><a href="./index.html">Play</a><a href="./designer.html">Designer</a><a href="./viewer.html">Viewer</a></nav>
+      </div>
+      <div class="load">
+        <select id="open" aria-label="Open a stage"></select>
+        <label class="button">Import JSON<input id="import" type="file" accept=".json,application/json" hidden /></label>
+        <button id="new" type="button">New blank</button>
+      </div>
+    </header>
+
+    <main class="designer">
+      <section class="card sphere-card">
+        <canvas id="sphere" class="sphere" tabindex="0" aria-label="Sphere. Turn with W A S D, click a cell to select it."></canvas>
+        <p class="quiet small">Turn with W A S D. Click a cell to select it and hear it.</p>
+        <canvas id="map" class="map"></canvas>
+        <div class="legend">
+          <span><i class="sw key"></i>key (number = clue order)</span>
+          <span><i class="sw sign"></i>signpost</span>
+          <span><i class="sw start"></i>start view</span>
+          <span><i class="sw sel"></i>selected</span>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card">
+          <h2>Selected cell</h2>
+          <div id="cell"></div>
+        </section>
+
+        <section class="card">
+          <h2>Landmarks</h2>
+          <div id="landmarks"></div>
+        </section>
+
+        <section class="card">
+          <h2>Rules</h2>
+          <div class="form">
+            <label>Stage id <input id="sid" /></label>
+            <label>Tier <input id="tier" type="number" min="1" max="9" /></label>
+            <label>Sound reach (cells) <input id="reach" type="range" min="0" max="6" /><output id="reach-out"></output></label>
+            <label>Clue
+              <select id="clue">
+                <option value="literal">Literal: key motifs as they sound</option>
+                <option value="revoiced">Re-voiced: same notes, neutral instrument</option>
+                <option value="partial">Partial: only the first notes</option>
+              </select>
+            </label>
+            <label id="notes-row">Notes per key in the clue <input id="clue-notes" type="number" min="1" max="6" /></label>
+            <label class="check"><input id="ordered" type="checkbox" /> Keys must be found in clue order</label>
+          </div>
+          <div class="row"><button id="play-clue" type="button">Play clue</button></div>
+        </section>
+
+        <section class="card">
+          <h2>Make a motif</h2>
+          <div class="form">
+            <label>Name <input id="m-name" placeholder="Bird call" /></label>
+            <label>Notes <input id="m-notes" placeholder="C5 E5 G5" /></label>
+            <label>Instrument <select id="m-timbre"></select></label>
+          </div>
+          <div class="row">
+            <button id="m-listen" type="button">Listen</button>
+            <button id="m-add" type="button">Add to this stage</button>
+          </div>
+          <p id="m-msg" class="quiet small"></p>
+        </section>
+
+        <section class="card">
+          <h2>Generate</h2>
+          <p class="quiet small">Replace this stage with a generated one from the tier table.</p>
+          <div class="form">
+            <label>Tier <select id="g-tier"></select></label>
+            <label>Seed <input id="g-seed" type="number" /></label>
+          </div>
+          <div class="row"><button id="g-go" type="button">Generate</button></div>
+        </section>
+
+        <section class="card">
+          <h2>Check and save</h2>
+          <ul id="problems" class="problems"></ul>
+          <div class="row">
+            <button id="playtest" type="button">Playtest</button>
+            <button id="download" type="button">Download JSON</button>
+            <button id="copy" type="button">Copy JSON</button>
+            <button id="save" type="button">Save draft</button>
+          </div>
+          <p class="quiet small">To add a stage to the experiment, give it an id like <code>t3-d</code> (tier 3, variant d) and put the downloaded file in the repository's <code>stages/</code> folder. It joins that tier's pool automatically.</p>
+        </section>
+      </aside>
+    </main>
+    <script type="module" src="./src/designer/main.ts"></script>
+  </body>
+</html>

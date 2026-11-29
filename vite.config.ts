@@ -13,6 +13,7 @@ export default defineConfig({
       input: {
         play: 'index.html',
         viewer: 'viewer.html',
+        designer: 'designer.html',
       },
     },
   },

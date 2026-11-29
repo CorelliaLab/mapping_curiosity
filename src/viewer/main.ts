@@ -1,9 +1,8 @@
-import { CubeSphere } from '../world/cubesphere';
-import { computeField } from '../audio/field';
-import { attentionPoint, metricsCsv, sessionMetrics, viewCenter, type StageMetrics } from '../metrics/metrics';
+import { attentionPoint, metricsCsv, sessionMetrics, type StageMetrics } from '../metrics/metrics';
 import { col, SESSION_FORMAT, type SessionFile } from '../record/session';
 import { listLocal, loadLocal } from '../record/storage';
-import { cellRect, netPoint, NET_H, NET_W } from './net';
+import { cellRect, netPoint } from './net';
+import { drawStageMap } from './drawMap';
 
 /**
  * Researcher page: open a session file, see the learning curve across stages,
@@ -164,50 +163,7 @@ function renderMetrics(): void {
 function draw(): void {
   const s = session!;
   const file = s.stageFiles[s.stages[stageIdx]];
-  const world = new CubeSphere(file.gridSize);
-  const canvas = $<HTMLCanvasElement>('map');
-  const dpr = devicePixelRatio || 1;
-  const w = canvas.clientWidth;
-  const h = (w * NET_H) / NET_W;
-  canvas.width = Math.round(w * dpr);
-  canvas.height = Math.round(h * dpr);
-  const g = canvas.getContext('2d')!;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const u = w / NET_W; // pixels per face
-  g.clearRect(0, 0, w, h);
-
-  // Cells, tinted by which landmark's sound they carry.
-  const field = computeField(world, file.landmarks, file.field.reach);
-  const hues = [30, 205, 120, 300, 0, 180, 60, 260];
-  for (const c of world.cells) {
-    const r = cellRect(world, c.id);
-    const f = field[c.id];
-    g.fillStyle = f.kind === 'far' ? css('--panel') : `hsla(${hues[f.landmark % hues.length]}, 55%, 55%, ${0.08 + 0.3 * f.brightness})`;
-    g.fillRect(r.x * u, r.y * u, r.size * u, r.size * u);
-    g.strokeStyle = css('--line');
-    g.lineWidth = 1;
-    g.strokeRect(r.x * u, r.y * u, r.size * u, r.size * u);
-  }
-  // Landmarks.
-  file.landmarks.forEach((l) => {
-    const r = cellRect(world, l.cell);
-    g.strokeStyle = css(l.role === 'key' ? '--key' : '--sign');
-    g.lineWidth = 3;
-    g.strokeRect(r.x * u + 2, r.y * u + 2, r.size * u - 4, r.size * u - 4);
-  });
-  file.sequence.forEach((li, slot) => {
-    const r = cellRect(world, file.landmarks[li].cell);
-    g.fillStyle = css('--key');
-    g.font = `600 ${Math.max(10, u / 10)}px system-ui`;
-    g.fillText(String(slot + 1), r.x * u + 6, r.y * u + Math.max(14, u / 8));
-  });
-  // Start view.
-  const sr = cellRect(world, world.cellAt(viewCenter(file.start)));
-  g.setLineDash([4, 4]);
-  g.strokeStyle = css('--quiet');
-  g.lineWidth = 2;
-  g.strokeRect(sr.x * u + 3, sr.y * u + 3, sr.size * u - 6, sr.size * u - 6);
-  g.setLineDash([]);
+  const { world, u, ctx: g } = drawStageMap($<HTMLCanvasElement>('map'), file);
 
   // Trajectory up to the playhead.
   const { t0, t1 } = stageWindow();

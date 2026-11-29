@@ -2,6 +2,7 @@ import { Quaternion, Vector3 } from 'three';
 import { CubeSphere } from '../world/cubesphere';
 import { angleBetween, type Vec3 } from '../world/vec';
 import { col, type SessionFile, type SampleRow } from '../record/session';
+import { registerMotifs } from '../audio/motifs';
 import type { StageFile } from '../stages/schema';
 
 /**
@@ -85,6 +86,7 @@ export function stageMetrics(session: SessionFile, index: number): StageMetrics 
   const id = session.stages[index];
   const file: StageFile = session.stageFiles[id];
   const world = worldFor(file.gridSize);
+  registerMotifs(file.customMotifs);
   const events = session.events.filter((e) => 'stage' in e && e.stage === index);
   const startT = events.find((e) => e.type === 'stage-start')?.t ?? null;
   const endT = events.find((e) => e.type === 'stage-end')?.t ?? null;

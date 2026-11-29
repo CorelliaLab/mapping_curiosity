@@ -6,6 +6,7 @@ import { audio } from '../audio/synth';
 import { Game } from './game';
 import { Recorder } from '../record/recorder';
 import { download, saveLocal } from '../record/storage';
+import { loadDraft } from '../designer/drafts';
 
 /**
  * The participant page.
@@ -14,20 +15,22 @@ import { download, saveLocal } from '../record/storage';
  *   ?pid=P012            pre-fill the participant id
  *   ?stage=t3-b          skip the start screen and play just that stage
  *   ?stages=t1,t4-a      skip the start screen and play these stages
+ *   ?draft=my-stage      play a stage draft saved by the designer in this browser
  *   ?debug               show cell and sound info; ?debug=field also paints the sound field
  *   ?nodownload          don't download the session file automatically at the end
+ *   ?download            do download it, even for ?stage / ?stages / ?draft runs
  */
 const params = new URLSearchParams(location.search);
 const debug = params.get('debug');
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const lookup = (id: string): StageFile => {
-  const s = STAGES.get(id);
+  const s = STAGES.get(id) ?? (params.get('draft') === id ? loadDraft(id) : null);
   if (!s) throw new Error(`no stage "${id}". Known: ${[...STAGES.keys()].join(', ')}`);
   return s;
 };
 
-const fixed = params.get('stage') ?? params.get('stages');
+const fixed = params.get('stage') ?? params.get('stages') ?? params.get('draft');
 const startScreen = $('start');
 const pidInput = $<HTMLInputElement>('pid');
 pidInput.value = params.get('pid') ?? '';
@@ -69,7 +72,8 @@ async function begin(participant: string, stageIds: string[]): Promise<void> {
 
   const file = recorder.file();
   saveLocal(file);
-  if (!params.has('nodownload')) download(file);
+  // Dev and playtest runs (?stage, ?stages, ?draft) don't download unless asked with ?download.
+  if (!params.has('nodownload') && (!fixed || params.has('download'))) download(file);
   $('save').addEventListener('click', () => download(file));
 }
 

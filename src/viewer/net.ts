@@ -41,3 +41,15 @@ export function cellRect(world: CubeSphere, cell: number): { x: number; y: numbe
   const [x, y] = netOf(c.face, world.lineParam(c.i), world.lineParam(c.j + 1));
   return { x, y, size: 1 / world.n };
 }
+
+/** The cell at a net position, or -1 if the position is outside the cross. */
+export function cellAtNet(world: CubeSphere, x: number, y: number): number {
+  const face = ORIGIN.findIndex(([ox, oy]) => x >= ox && x < ox + 1 && y >= oy && y < oy + 1);
+  if (face < 0) return -1;
+  const [ox, oy] = ORIGIN[face];
+  const s = (x - ox) * 2 - 1;
+  const t = (1 - (y - oy)) * 2 - 1;
+  const i = Math.min(world.n - 1, Math.floor(((s + 1) / 2) * world.n));
+  const j = Math.min(world.n - 1, Math.floor(((t + 1) / 2) * world.n));
+  return world.idOf(face, i, j);
+}

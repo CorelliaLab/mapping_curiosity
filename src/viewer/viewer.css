@@ -65,3 +65,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 .curve .bar { fill: var(--gold); }
 .curve .axis { stroke: var(--line); }
 .curve .val { fill: var(--ink); }
+.brand { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+.nav { display: flex; gap: 12px; font-size: 13px; }
+.nav a { color: var(--quiet); text-decoration: none; }
+.nav a:hover { color: var(--ink); text-decoration: underline; }

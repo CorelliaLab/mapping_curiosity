@@ -42,6 +42,7 @@ Pushing to `main` deploys to GitHub Pages.
 | `src/record/` | Session file format, 30 Hz recorder, download and in-browser backup. |
 | `src/metrics/` | Per-stage metrics: time, clicks, path length vs ideal, efficiency, toward-rate. |
 | `src/viewer/` | Researcher page (`viewer.html`): learning curve, replay on the unfolded cube, CSV export. |
+| `src/designer/` | Stage designer (`designer.html`): place landmarks, compose motifs, set rules, playtest, export. |
 | `src/hud/` | Pixel-art key slots, clue replay button, progress dots. |
 | `src/play/` | The participant page. |
 | `tests/` | Vitest unit tests. |
@@ -70,3 +71,21 @@ A session file holds the stage files it used, a 30 Hz sample table
 (`t, stage, qx, qy, qz, qw, sx, sy, px, py, pz, cell, keys`) and an event list
 (stage start/end, clue plays, every click and what it did). Metrics are computed
 from the file afterwards, so they can be redefined without new data.
+
+## Designing stages
+
+Open `designer.html`. Pick a stage from the pool, a saved draft, a JSON file, or
+start blank or from the generator. Then:
+
+1. Click a cell on the sphere or the map, and add a key or a signpost there.
+2. Choose each landmark's motif, or compose a new one ("C5 E5 G5") and add it.
+3. Set the rules: sound reach, clue type, whether keys must be found in order.
+   Use the arrows in the landmark list to change the clue order.
+4. Put the start view somewhere outside the keys' sound.
+5. Playtest (opens the game with just this stage), then Download JSON.
+
+To use a stage in the experiment, commit its JSON to `stages/` with a pool id:
+`t<tier>-<letter>`, for example `t3-d.json` with `"id": "t3-d"` and `"tier": 3`. Every
+file named that way joins its tier's pool and participants are spread across them.
+Files with other names load (for `?stage=`) but are never assigned. `npm run stages`
+only rewrites the ids generated from `src/stages/tiers.ts` (`t1`, `t2-a` ... `t5-c`).

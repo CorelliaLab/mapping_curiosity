@@ -10,7 +10,6 @@ import { STAGES, assignStages, variantsOf } from '../src/stages/pool';
 import { validateStage } from '../src/stages/schema';
 
 const world = new CubeSphere(5);
-const known = new Set(MOTIFS.map((m) => m.id));
 
 describe('motifs', () => {
   it('have unique ids and unique first notes', () => {
@@ -59,7 +58,7 @@ describe('generator', () => {
         const a = generateStage(world, spec, seed, 'x');
         const b = generateStage(world, spec, seed, 'x');
         expect(a).toEqual(b);
-        validateStage(a, known);
+        validateStage(a);
         expect(a.landmarks.filter((l) => l.role === 'key')).toHaveLength(spec.keys);
         expect(a.landmarks.filter((l) => l.role === 'signpost')).toHaveLength(spec.signposts);
         // Landmarks are spread out.
@@ -131,5 +130,33 @@ describe('pool', () => {
   it('spreads participants across variants', () => {
     const tier3 = new Set(Array.from({ length: 40 }, (_, i) => assignStages(`P${i}`)[2]));
     expect(tier3.size).toBe(3);
+  });
+});
+
+import { parseNotes, noteName, motifById as lookupMotif } from '../src/audio/motifs';
+
+describe('custom motifs', () => {
+  it('parses and names notes', () => {
+    expect(parseNotes('C4 E4, G4')).toEqual([60, 64, 67]);
+    expect(parseNotes('F#3 Bb3')).toEqual([54, 58]);
+    expect([60, 61, 70].map(noteName)).toEqual(['C4', 'C#4', 'A#4']);
+    expect(() => parseNotes('H2')).toThrow();
+  });
+
+  it('validates and registers a stage with its own motif', () => {
+    const s = generateStage(world, TIERS[0], 101, 'mine');
+    s.customMotifs = [{ id: 'custom-hello', name: 'Hello', notes: [60, 62, 64, 72], timbre: 'reed' }];
+    s.landmarks[0].motif = 'custom-hello';
+    validateStage(s);
+    expect(lookupMotif('custom-hello').notes).toEqual([60, 62, 64, 72]);
+    expect(computeField(world, s.landmarks, s.field.reach)[s.landmarks[0].cell].notes).toBe(4);
+  });
+
+  it('rejects bad custom motifs', () => {
+    const s = generateStage(world, TIERS[0], 101, 'bad');
+    s.customMotifs = [{ id: 'hello', name: 'x', notes: [60], timbre: 'reed' }];
+    expect(() => validateStage(s)).toThrow(/must start with/);
+    s.customMotifs = [{ id: 'custom-x', name: 'x', notes: [60], timbre: 'kazoo' }];
+    expect(() => validateStage(s)).toThrow(/timbre/);
   });
 });

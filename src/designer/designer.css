@@ -1,0 +1,30 @@
+.designer { max-width: 1200px; margin: 0 auto; display: grid; gap: 16px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 900px) { .designer { grid-template-columns: minmax(0, 1fr); } }
+.sphere-card { position: sticky; top: 12px; }
+@media (max-width: 900px) { .sphere-card { position: static; } }
+.sphere { width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 6px; background: #1d2030; outline: none; cursor: crosshair; }
+.sphere:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.side { display: grid; gap: 16px; min-width: 0; }
+.small { font-size: 12px; margin: 0; }
+.form { display: grid; gap: 10px; }
+.form label { display: grid; gap: 4px; color: var(--quiet); font-size: 12px; }
+.form label.check { display: flex; gap: 8px; align-items: center; color: var(--ink); font-size: 14px; }
+.form input:not([type='checkbox']):not([type='range']), .form select {
+  font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%;
+}
+.form output { color: var(--ink); font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.row button.primary { border-color: var(--gold); color: var(--gold); }
+.sw.sel { border-color: var(--gold); }
+.lm { width: 100%; border-collapse: collapse; }
+.lm td { padding: 4px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.lm select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 4px; max-width: 150px; }
+.lm button { padding: 2px 8px; }
+.lm .role-key { color: var(--key); font-weight: 600; }
+.lm .role-signpost { color: var(--sign); font-weight: 600; }
+.problems { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.problems .err { color: var(--key); }
+.problems .warn { color: var(--early); }
+.problems .ok { color: #2a9d8f; list-style: none; margin-left: -18px; }
+.cellinfo { display: grid; gap: 8px; }
+.form label[hidden] { display: none; }
