@@ -53,3 +53,30 @@ describe('CubeSphere', () => {
     }
   });
 });
+
+import { netOf, netPoint, cellRect } from '../src/viewer/net';
+
+describe('cube net', () => {
+  const world = new CubeSphere(5);
+  it('places every cell centre inside its own rectangle', () => {
+    for (const c of world.cells) {
+      const { xy } = netPoint(world, c.center);
+      const r = cellRect(world, c.id);
+      expect(xy[0]).toBeGreaterThan(r.x);
+      expect(xy[0]).toBeLessThan(r.x + r.size);
+      expect(xy[1]).toBeGreaterThan(r.y);
+      expect(xy[1]).toBeLessThan(r.y + r.size);
+    }
+  });
+  it('joins +Z seamlessly to its four net neighbours', () => {
+    const eps = 1e-3;
+    // Just inside +Z's right edge vs just inside +X's left edge, same height.
+    const a = netPoint(world, world.pointOnFace(4, 1 - eps, 0.3)).xy;
+    const b = netPoint(world, world.pointOnFace(4, 1 + eps, 0.3)).xy;
+    expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeLessThan(0.01);
+    const c = netPoint(world, world.pointOnFace(4, 0.2, 1 - eps)).xy;
+    const d = netPoint(world, world.pointOnFace(4, 0.2, 1 + eps)).xy;
+    expect(Math.hypot(c[0] - d[0], c[1] - d[1])).toBeLessThan(0.01);
+    expect(netOf(4, 0, 0)).toEqual([1.5, 1.5]);
+  });
+});

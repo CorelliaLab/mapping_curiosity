@@ -99,8 +99,8 @@ export class CubeSphere {
     return normalize(add(f.normal, add(scale(f.u, warp(s)), scale(f.v, warp(t)))));
   }
 
-  /** The id of the cell containing direction d (any length > 0). */
-  cellAt(d: Vec3): number {
+  /** Which face a direction falls on, and its face parameters (s, t) in [-1, 1]. */
+  faceCoords(d: Vec3): { face: number; s: number; t: number } {
     const ax = Math.abs(d[0]);
     const ay = Math.abs(d[1]);
     const az = Math.abs(d[2]);
@@ -110,8 +110,12 @@ export class CubeSphere {
     else face = d[2] >= 0 ? 4 : 5;
     const f = FACES[face];
     const dn = dot(d, f.normal);
-    const s = unwarp(dot(d, f.u) / dn);
-    const t = unwarp(dot(d, f.v) / dn);
+    return { face, s: unwarp(dot(d, f.u) / dn), t: unwarp(dot(d, f.v) / dn) };
+  }
+
+  /** The id of the cell containing direction d (any length > 0). */
+  cellAt(d: Vec3): number {
+    const { face, s, t } = this.faceCoords(d);
     const clamp = (x: number) => Math.min(this.n - 1, Math.max(0, Math.floor(((x + 1) / 2) * this.n)));
     return this.idOf(face, clamp(s), clamp(t));
   }

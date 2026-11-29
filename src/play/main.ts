@@ -4,6 +4,8 @@ import { STAGES, assignStages } from '../stages/pool';
 import type { StageFile } from '../stages/schema';
 import { audio } from '../audio/synth';
 import { Game } from './game';
+import { Recorder } from '../record/recorder';
+import { download, saveLocal } from '../record/storage';
 
 /**
  * The participant page.
@@ -13,6 +15,7 @@ import { Game } from './game';
  *   ?stage=t3-b          skip the start screen and play just that stage
  *   ?stages=t1,t4-a      skip the start screen and play these stages
  *   ?debug               show cell and sound info; ?debug=field also paints the sound field
+ *   ?nodownload          don't download the session file automatically at the end
  */
 const params = new URLSearchParams(location.search);
 const debug = params.get('debug');
@@ -50,11 +53,24 @@ async function begin(participant: string, stageIds: string[]): Promise<void> {
   Object.assign(window, { game });
   $('hint').hidden = false;
   if (debug !== null) attachDebug(game);
+
+  const recorder = new Recorder(game, participant, stages);
+  Object.assign(window, { recorder });
+  // Keep a copy in this browser after every stage, so a crash or closed tab loses little.
+  game.events.on((e) => e.type === 'stage-end' && saveLocal(recorder.file()));
+  addEventListener('pagehide', () => saveLocal(recorder.file()));
+  recorder.start();
+
   game.events.emit({ type: 'session-start', participant, stages: stageIds });
   await game.play();
   game.events.emit({ type: 'session-end' });
   $('hint').hidden = true;
   $('end').hidden = false;
+
+  const file = recorder.file();
+  saveLocal(file);
+  if (!params.has('nodownload')) download(file);
+  $('save').addEventListener('click', () => download(file));
 }
 
 function attachDebug(game: Game): void {
