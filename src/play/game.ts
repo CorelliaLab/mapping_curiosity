@@ -1,0 +1,166 @@
+import { RotationController, KEY_BINDINGS } from '../game/rotation';
+import { SphereView } from '../game/sphereView';
+import { StageRun } from '../game/stageRun';
+import { EventBus } from '../game/events';
+import { SoundPlayer } from '../audio/player';
+import { playNote, midiToHz } from '../audio/synth';
+import { Hud } from '../hud/hud';
+import { loadStage, type LoadedStage } from '../stages/runtime';
+import type { StageFile } from '../stages/schema';
+import { CubeSphere } from '../world/cubesphere';
+
+const FOUND_COLOR = '#f2c14e';
+const CLUE_DELAY = 0.7; // seconds after a stage appears before its clue plays
+const STAGE_PAUSE = 1.8; // seconds of celebration before the next stage
+
+/**
+ * Runs a list of stages in order: sphere, controls, sound and HUD, emitting
+ * GameEvents as it goes. Knows nothing about start or end screens.
+ */
+export class Game {
+  readonly events = new EventBus();
+  readonly rotation = new RotationController();
+  readonly view: SphereView;
+  readonly hud: Hud;
+  private readonly sound = new SoundPlayer();
+  private stage!: LoadedStage;
+  private run!: StageRun;
+  private index = -1;
+  private pointer: { x: number; y: number } | null = null;
+  private input = false;
+  private last = performance.now();
+  private resolveDone: (() => void) | null = null;
+  private timers: number[] = [];
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    hudParent: HTMLElement,
+    private readonly stages: readonly StageFile[],
+  ) {
+    const world = new CubeSphere(stages[0].gridSize);
+    this.view = new SphereView(canvas, world, this.rotation);
+    this.hud = new Hud(hudParent, () => this.playClue(true));
+    this.hud.show(false);
+    this.bindInput();
+    requestAnimationFrame(this.frame);
+  }
+
+  get current(): { stage: LoadedStage; run: StageRun; index: number } | null {
+    return this.index >= 0 ? { stage: this.stage, run: this.run, index: this.index } : null;
+  }
+
+  get hoveredCell(): number {
+    return this.view.hoveredCell;
+  }
+
+  /** Play every stage; resolves when the last one is complete. */
+  play(): Promise<void> {
+    this.hud.show(true);
+    this.startStage(0);
+    return new Promise((resolve) => (this.resolveDone = resolve));
+  }
+
+  private startStage(index: number): void {
+    this.index = index;
+    this.stage = loadStage(this.stages[index]);
+    this.run = new StageRun(this.stage);
+    for (const c of this.stage.world.cells) this.view.setCellColor(c.id, this.view.palette.cell);
+    this.rotation.releaseAll();
+    this.rotation.orientation.set(...this.stage.file.start);
+    this.hud.setSlots(this.run.found.map((_, slot) => this.run.motifOf(slot)));
+    this.hud.setProgress(index, this.stages.length);
+    this.hud.setNext(this.stage.file.ordered ? 0 : -1);
+    this.input = true;
+    this.events.emit({ type: 'stage-start', stage: this.stage.file.id, index });
+    this.later(CLUE_DELAY, () => this.playClue(false));
+  }
+
+  private playClue(replay: boolean): void {
+    if (!this.input) return;
+    const secs = this.sound.playEvents(this.stage.clue);
+    this.hud.setPlaying(true);
+    this.later(secs, () => this.hud.setPlaying(false));
+    this.events.emit({ type: 'clue', stage: this.stage.file.id, replay });
+  }
+
+  private click(cell: number): void {
+    if (!this.input) return;
+    const result = this.run.click(cell);
+    this.view.flash(cell);
+    this.sound.playCell(this.stage.field[cell], this.stage.motifs);
+    this.events.emit({ type: 'click', stage: this.stage.file.id, result });
+    if (result.kind === 'early') this.hud.nudge(result.slot);
+    if (result.kind !== 'key') return;
+    this.view.setCellColor(cell, FOUND_COLOR);
+    this.hud.fill(result.slot);
+    this.hud.setNext(this.stage.file.ordered ? this.run.nextSlot : -1);
+    if (result.complete) this.finishStage();
+  }
+
+  private finishStage(): void {
+    this.input = false;
+    this.rotation.releaseAll();
+    const waitForMotif = 0.9;
+    this.later(waitForMotif, () => {
+      this.hud.celebrate();
+      chime();
+    });
+    this.events.emit({ type: 'stage-end', stage: this.stage.file.id, index: this.index });
+    this.later(waitForMotif + STAGE_PAUSE, () => {
+      if (this.index + 1 < this.stages.length) this.startStage(this.index + 1);
+      else {
+        this.index = -1;
+        this.hud.show(false);
+        this.resolveDone?.();
+      }
+    });
+  }
+
+  private later(seconds: number, fn: () => void): void {
+    this.timers.push(window.setTimeout(fn, seconds * 1000));
+  }
+
+  private bindInput(): void {
+    const { canvas } = this;
+    addEventListener('resize', () => this.view.resize());
+    canvas.addEventListener('pointermove', (e) => (this.pointer = { x: e.clientX, y: e.clientY }));
+    canvas.addEventListener('pointerleave', () => (this.pointer = null));
+    canvas.addEventListener('pointerdown', (e) => {
+      this.pointer = { x: e.clientX, y: e.clientY };
+      const hit = this.view.pick(e.clientX, e.clientY);
+      if (hit) this.click(this.view.world.cellAt(hit));
+    });
+    addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (!e.repeat) this.playClue(true);
+        return;
+      }
+      const k = KEY_BINDINGS[e.code];
+      if (!k) return;
+      e.preventDefault();
+      if (this.input) this.rotation.press(k);
+    });
+    addEventListener('keyup', (e) => {
+      const k = KEY_BINDINGS[e.code];
+      if (k) this.rotation.release(k);
+    });
+    addEventListener('blur', () => this.rotation.releaseAll());
+  }
+
+  /** Hover follows the cursor and the turning sphere every frame. */
+  private readonly frame = (now: number): void => {
+    const dt = Math.min(0.05, (now - this.last) / 1000);
+    this.last = now;
+    this.rotation.update(dt);
+    const hit = this.input && this.pointer ? this.view.pick(this.pointer.x, this.pointer.y) : null;
+    this.view.setHover(hit ? this.view.world.cellAt(hit) : -1);
+    this.view.render(dt);
+    requestAnimationFrame(this.frame);
+  };
+}
+
+/** A short rising arpeggio for a finished stage. */
+function chime(): void {
+  [72, 76, 79, 84].forEach((m, k) => playNote({ freq: midiToHz(m), at: k * 0.09, dur: 0.5, gain: 0.16, wave: 'triangle' }));
+}
