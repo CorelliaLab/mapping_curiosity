@@ -8,7 +8,10 @@
   </head>
   <body>
     <header class="top">
-      <h1>Session viewer</h1>
+      <div class="brand">
+        <h1>Session viewer</h1>
+        <nav class="nav"><a href="./index.html">Play</a><a href="./designer.html">Designer</a><a href="./viewer.html">Viewer</a></nav>
+      </div>
       <div class="load">
         <label class="button">Open session file<input id="file" type="file" accept=".json,application/json" hidden /></label>
         <select id="recent" aria-label="Sessions saved in this browser"><option value="">Saved in this browser…</option></select>

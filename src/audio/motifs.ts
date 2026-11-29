@@ -54,8 +54,54 @@ export const MOTIFS: readonly Motif[] = [
   m('sigh', 'Sigh', [71, 69], 'brass'),
 ];
 
+/** A motif as written in a stage file: same as Motif but the timbre is named. */
+export interface MotifDef {
+  id: string;
+  name: string;
+  notes: number[];
+  timbre: string;
+}
+
+/** Motifs defined by stage files (made in the designer), by id. */
+const custom = new Map<string, Motif>();
+
+export const CUSTOM_PREFIX = 'custom-';
+
+/** Make a stage's own motifs playable. Ids must start with "custom-". Later definitions replace earlier ones. */
+export function registerMotifs(defs: readonly MotifDef[] | undefined): void {
+  for (const d of defs ?? []) {
+    custom.set(d.id, { id: d.id, name: d.name, notes: d.notes.slice(), timbre: TIMBRES[d.timbre] ?? TIMBRES.bell });
+  }
+}
+
+export const isKnownMotif = (id: string): boolean => MOTIFS.some((x) => x.id === id) || custom.has(id);
+
 export const motifById = (id: string): Motif => {
-  const found = MOTIFS.find((x) => x.id === id);
+  const found = MOTIFS.find((x) => x.id === id) ?? custom.get(id);
   if (!found) throw new Error(`unknown motif "${id}"`);
   return found;
 };
+
+const NOTE_NAMES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/** Parse "C4 E4 G4" or "F#3 Bb3" into MIDI numbers. Throws on anything else. */
+export function parseNotes(text: string): number[] {
+  const out = text
+    .trim()
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map((tok) => {
+      const m = /^([A-Ga-g])([#b]?)(-?\d)$/.exec(tok);
+      if (!m) throw new Error(`"${tok}" is not a note like C4, F#3 or Bb4`);
+      const pc = NOTE_NAMES[m[1].toUpperCase()] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+      return 12 * (Number(m[3]) + 1) + pc;
+    });
+  if (out.length === 0) throw new Error('enter at least one note');
+  return out;
+}
+
+/** MIDI number to a name like "C4" or "F#3". */
+export function noteName(midi: number): string {
+  const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  return `${names[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`;
+}

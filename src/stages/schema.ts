@@ -5,6 +5,8 @@
  * can all produce them.
  */
 
+import { CUSTOM_PREFIX, MOTIFS, TIMBRES, registerMotifs, type MotifDef } from '../audio/motifs';
+
 export type ClueLevel = 'literal' | 'revoiced' | 'partial';
 export type Role = 'key' | 'signpost';
 
@@ -31,13 +33,29 @@ export interface StageFile {
   field: { reach: number };
   /** Sphere orientation at stage start, as a quaternion [x, y, z, w]. */
   start: [number, number, number, number];
+  /** Motifs made for this stage in the designer (ids start with "custom-"). */
+  customMotifs?: MotifDef[];
 }
 
-/** Throws with a readable message if a stage file is malformed. */
-export function validateStage(s: StageFile, knownMotifs: ReadonlySet<string>): void {
+const PRESET_IDS = new Set(MOTIFS.map((m) => m.id));
+
+/**
+ * Throws with a readable message if a stage file is malformed. On success the
+ * stage's custom motifs are registered so they can be played.
+ */
+export function validateStage(s: StageFile): void {
   const fail = (msg: string) => {
     throw new Error(`stage ${s.id ?? '?'}: ${msg}`);
   };
+  const knownMotifs = new Set(PRESET_IDS);
+  for (const m of s.customMotifs ?? []) {
+    if (!m.id.startsWith(CUSTOM_PREFIX)) fail(`custom motif id "${m.id}" must start with "${CUSTOM_PREFIX}"`);
+    if (knownMotifs.has(m.id)) fail(`motif id "${m.id}" is used twice`);
+    if (!(m.timbre in TIMBRES)) fail(`custom motif "${m.id}" has unknown timbre "${m.timbre}"`);
+    if (!Array.isArray(m.notes) || m.notes.length < 1 || m.notes.length > 8) fail(`custom motif "${m.id}" needs 1 to 8 notes`);
+    if (m.notes.some((n) => !Number.isInteger(n) || n < 24 || n > 108)) fail(`custom motif "${m.id}" has a note out of range`);
+    knownMotifs.add(m.id);
+  }
   if (s.version !== 1) fail(`unsupported version ${s.version}`);
   const cells = 6 * s.gridSize * s.gridSize;
   const seen = new Set<number>();
@@ -55,4 +73,5 @@ export function validateStage(s: StageFile, knownMotifs: ReadonlySet<string>): v
   if (!(s.field.reach >= 0)) fail('reach must be >= 0');
   if (s.clue.level === 'partial' && !(s.clue.notes && s.clue.notes >= 1)) fail('partial clue needs notes >= 1');
   if (s.start.length !== 4) fail('start must be a quaternion [x, y, z, w]');
+  registerMotifs(s.customMotifs);
 }

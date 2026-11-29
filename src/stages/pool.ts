@@ -1,25 +1,26 @@
 import { makeRng, hashString, randInt } from '../util/rng';
-import { MOTIFS } from '../audio/motifs';
 import { validateStage, type StageFile } from './schema';
-import { TIERS, stageId } from './tiers';
-
-const KNOWN = new Set(MOTIFS.map((m) => m.id));
+import { TIERS } from './tiers';
 
 /** Every stage file in /stages, keyed by id. Loaded at build time. */
 const files = import.meta.glob<StageFile>('../../stages/*.json', { eager: true, import: 'default' });
 
 export const STAGES: ReadonlyMap<string, StageFile> = new Map(
   Object.values(files).map((s) => {
-    validateStage(s, KNOWN);
+    validateStage(s);
     return [s.id, s];
   }),
 );
 
-/** The stage ids available for each tier, in variant order. */
+/** Pool ids look like "t1" or "t3-b". Other stage files (designer experiments) load but are never assigned. */
+const POOL_ID = /^t(\d+)(-[a-z])?$/;
+
+/** The stage ids in the pool for a tier, sorted: every file named t<tier> or t<tier>-<letter>. */
 export function variantsOf(tier: number): string[] {
-  const spec = TIERS.find((t) => t.tier === tier);
-  if (!spec) return [];
-  return spec.seeds.map((_, v) => stageId(tier, v, spec.seeds.length)).filter((id) => STAGES.has(id));
+  return [...STAGES.values()]
+    .filter((s) => POOL_ID.test(s.id) && Number(POOL_ID.exec(s.id)![1]) === tier && s.tier === tier)
+    .map((s) => s.id)
+    .sort();
 }
 
 /**
