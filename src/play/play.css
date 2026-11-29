@@ -1,0 +1,18 @@
+:root {
+  --bg: #1d2030;
+  --ink: #e8e4d8;
+  --quiet: #8b8fa6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
+body { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+#stage { display: block; width: 100vw; height: 100vh; cursor: crosshair; touch-action: none; }
+.hint {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  color: var(--quiet); font-size: 14px; letter-spacing: 0.4em; user-select: none;
+}
+.debug {
+  position: fixed; top: 12px; left: 12px; margin: 0; padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.45); color: var(--ink); font-size: 12px; line-height: 1.5;
+  border-radius: 6px; pointer-events: none;
+}
