@@ -16,32 +16,32 @@
       "role": "key"
     },
     {
-      "cell": 141,
+      "cell": 32,
       "motif": "fall",
       "role": "key"
     },
     {
-      "cell": 32,
+      "cell": 130,
       "motif": "step",
       "role": "key"
     },
     {
-      "cell": 130,
+      "cell": 1,
       "motif": "leap",
       "role": "signpost"
     },
     {
-      "cell": 90,
+      "cell": 106,
       "motif": "echo",
       "role": "signpost"
     },
     {
-      "cell": 1,
+      "cell": 49,
       "motif": "rise",
       "role": "signpost"
     },
     {
-      "cell": 103,
+      "cell": 74,
       "motif": "drop",
       "role": "signpost"
     }
@@ -58,12 +58,19 @@
     "notes": 2
   },
   "field": {
-    "reach": 2
+    "reach": "all",
+    "quiet": [
+      17,
+      66,
+      82,
+      119
+    ]
   },
   "start": [
-    -0.144047,
-    -0.85593,
-    0.34776,
-    0.354538
-  ]
+    0,
+    0,
+    0,
+    1
+  ],
+  "visualSeed": 502
 }

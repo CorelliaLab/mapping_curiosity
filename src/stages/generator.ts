@@ -8,9 +8,9 @@ import type { TierSpec } from './tiers';
 /**
  * Build a stage from a tier spec and a seed. Same inputs, same stage.
  *
- * Landmarks are spread apart so each one owns a patch of the sphere, and the
- * player starts facing a cell outside every key's reach, so the first thing
- * they hear is the neutral "far" tone and they have to go looking.
+ * Landmarks are spread apart so each one owns a territory of the sphere. A few
+ * quiet cells (dead zones) are scattered in the outskirts between territories
+ * to serve as anchors, and the player starts facing a cell far from every key.
  */
 export function generateStage(world: CubeSphere, spec: TierSpec, seed: number, id: string): StageFile {
   const rng = makeRng(seed);
@@ -19,7 +19,7 @@ export function generateStage(world: CubeSphere, spec: TierSpec, seed: number, i
 
   const fixed = (spec.keyMotifs ?? []).map(motifById);
   const motifs = [...fixed, ...shuffle(rng, MOTIFS.filter((m) => !fixed.includes(m)))].slice(0, count);
-  const cells = placeSpread(world, rng, count, Math.max(3, spec.reach + 1));
+  const cells = placeSpread(world, rng, count, spec.reach === 'all' ? 4 : Math.max(3, spec.reach + 1));
   const landmarks: Landmark[] = cells.map((cell, i) => ({
     cell,
     motif: motifs[i].id,
@@ -29,7 +29,8 @@ export function generateStage(world: CubeSphere, spec: TierSpec, seed: number, i
     rng,
     landmarks.map((_, i) => i).filter((i) => landmarks[i].role === 'key'),
   );
-  const startCell = pickStart(world, rng, landmarks, spec.reach);
+  const quiet = placeQuiet(world, rng, landmarks, spec.quiet);
+  const startCell = pickStart(world, rng, landmarks, quiet);
 
   return {
     version: 1,
@@ -41,8 +42,9 @@ export function generateStage(world: CubeSphere, spec: TierSpec, seed: number, i
     sequence,
     ordered: spec.ordered,
     clue: spec.clue === 'partial' ? { level: 'partial', notes: spec.clueNotes ?? 2 } : { level: spec.clue },
-    field: { reach: spec.reach },
+    field: quiet.length ? { reach: spec.reach, quiet } : { reach: spec.reach },
     start: facingQuaternion(world, startCell),
+    visualSeed: seed,
   };
 }
 
@@ -64,14 +66,29 @@ function placeSpread(world: CubeSphere, rng: Rng, count: number, minHops: number
   throw new Error(`could not place ${count} landmarks`);
 }
 
-/** A start cell outside every key's reach when possible, else the cell furthest from the keys. */
-function pickStart(world: CubeSphere, rng: Rng, landmarks: Landmark[], reach: number): number {
+/** Quiet cells in the outskirts: at least 2 hops from any landmark, at least 3 apart, furthest first. */
+function placeQuiet(world: CubeSphere, rng: Rng, landmarks: Landmark[], count: number): number[] {
+  if (count <= 0) return [];
+  const lmHops = landmarks.map((l) => world.hopsFrom(l.cell));
+  const near = (c: number) => Math.min(...lmHops.map((h) => h[c]));
+  const candidates = shuffle(rng, world.cells.map((c) => c.id).filter((c) => near(c) >= 2)).sort((a, b) => near(b) - near(a));
+  const chosen: number[] = [];
+  for (const c of candidates) {
+    if (chosen.every((q) => world.hopsFrom(q)[c] >= 3)) chosen.push(c);
+    if (chosen.length === count) break;
+  }
+  return chosen.sort((a, b) => a - b);
+}
+
+/** A start cell far from every key: picked at random from the furthest third, never a landmark or quiet cell. */
+function pickStart(world: CubeSphere, rng: Rng, landmarks: Landmark[], quiet: number[]): number {
   const keyHops = landmarks.filter((l) => l.role === 'key').map((l) => world.hopsFrom(l.cell));
-  const landmarkCells = new Set(landmarks.map((l) => l.cell));
+  const taken = new Set([...landmarks.map((l) => l.cell), ...quiet]);
   const minKeyHops = (c: number) => Math.min(...keyHops.map((h) => h[c]));
-  const outside = world.cells.map((c) => c.id).filter((c) => !landmarkCells.has(c) && minKeyHops(c) > reach);
-  if (outside.length > 0) return outside[randInt(rng, 0, outside.length)];
-  return world.cells.reduce((best, c) => (minKeyHops(c.id) > minKeyHops(best) ? c.id : best), 0);
+  const free = world.cells.map((c) => c.id).filter((c) => !taken.has(c));
+  const sorted = free.sort((a, b) => minKeyHops(b) - minKeyHops(a) || a - b);
+  const pool = sorted.slice(0, Math.max(1, Math.ceil(sorted.length / 3)));
+  return pool[randInt(rng, 0, pool.length)];
 }
 
 /** Orientation that turns `cell` to face the camera (+Z), keeping the sphere's +Y roughly up. */

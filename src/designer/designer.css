@@ -16,6 +16,7 @@
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .row button.primary { border-color: var(--gold); color: var(--gold); }
 .sw.sel { border-color: var(--gold); }
+.sw.hatch { border-color: var(--line); background: repeating-linear-gradient(45deg, var(--quiet) 0 1px, transparent 1px 4px); }
 .lm { width: 100%; border-collapse: collapse; }
 .lm td { padding: 4px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .lm select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 4px; max-width: 150px; }

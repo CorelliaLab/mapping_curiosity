@@ -147,7 +147,7 @@ addEventListener('resize', () => {
 // ---- render -------------------------------------------------------------------------
 
 function render(): void {
-  field = computeField(ed.world, ed.stage.landmarks, ed.stage.field.reach);
+  field = computeField(ed.world, ed.stage.landmarks, ed.stage.field);
   paintSphere();
   drawStageMap($<HTMLCanvasElement>('map'), ed.stage, { selected });
   renderCell();
@@ -166,13 +166,15 @@ function paintSphere(): void {
     }
     const li = ed.landmarkAt(c.id);
     if (li >= 0) color = new Color(ed.stage.landmarks[li].role === 'key' ? '#e05a47' : '#5fa8d3');
+    if (ed.isQuiet(c.id)) color = new Color('#3a3d52');
     if (c.id === ed.startCell) color.lerp(new Color('#8b8fa6'), 0.5);
     if (c.id === selected) color.lerp(new Color('#f2c14e'), 0.6);
     view.setCellColor(c.id, color);
   }
 }
 
-function describeSound(s: CellSound): string {
+function describeSound(s: CellSound, cell: number): string {
+  if (ed.isQuiet(cell)) return 'only the far tone: it is a quiet cell (a dead zone)';
   if (s.kind === 'far') return 'the far tone (no direction)';
   const m = motifById(ed.stage.landmarks[s.landmark].motif);
   if (s.kind === 'landmark') return `the whole ${m.name} motif`;
@@ -188,14 +190,15 @@ function renderCell(): void {
   const li = ed.landmarkAt(selected);
   const lm = li >= 0 ? ed.stage.landmarks[li] : null;
   box.innerHTML =
-    `<div class="cellinfo"><div>Cell <b>${selected}</b> plays ${esc(describeSound(field[selected]))}.</div>` +
+    `<div class="cellinfo"><div>Cell <b>${selected}</b> plays ${esc(describeSound(field[selected], selected))}.</div>` +
     (lm
       ? `<div class="row"><span class="role-${lm.role}">${lm.role === 'key' ? 'Key' : 'Signpost'}</span>` +
         `${motifSelect('cell-motif', lm.motif)}` +
         `<button type="button" data-act="role">${lm.role === 'key' ? 'Make signpost' : 'Make key'}</button>` +
         `<button type="button" data-act="remove">Remove</button></div>`
       : `<div class="row"><button type="button" data-act="key" class="primary">Add key here</button>` +
-        `<button type="button" data-act="signpost">Add signpost here</button></div>`) +
+        `<button type="button" data-act="signpost">Add signpost here</button>` +
+        `<button type="button" data-act="quiet">${ed.isQuiet(selected) ? 'Remove quiet' : 'Make quiet'}</button></div>`) +
     `<div class="row"><button type="button" data-act="listen">Listen</button>` +
     `<button type="button" data-act="start">Start the player here</button></div></div>`;
   box.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
@@ -203,6 +206,7 @@ function renderCell(): void {
       const act = b.dataset.act!;
       if (act === 'key' || act === 'signpost') ed.add(selected, act as Role);
       else if (act === 'remove') ed.remove(selected);
+      else if (act === 'quiet') ed.toggleQuiet(selected);
       else if (act === 'role') ed.setRole(selected, lm!.role === 'key' ? 'signpost' : 'key');
       else if (act === 'start') ed.setStart(selected);
       else if (act === 'listen') select(selected);
@@ -290,8 +294,11 @@ function syncRuleInputs(): void {
   const s = ed.stage;
   $<HTMLInputElement>('sid').value = s.id;
   $<HTMLInputElement>('tier').value = String(s.tier);
-  $<HTMLInputElement>('reach').value = String(s.field.reach);
-  $('reach-out').textContent = String(s.field.reach);
+  const all = s.field.reach === 'all';
+  $<HTMLInputElement>('reach-all').checked = all;
+  $<HTMLInputElement>('reach').disabled = all;
+  if (!all) $<HTMLInputElement>('reach').value = String(s.field.reach);
+  $('reach-out').textContent = all ? 'everywhere' : String(s.field.reach);
   $<HTMLSelectElement>('clue').value = s.clue.level;
   $<HTMLInputElement>('clue-notes').value = String(s.clue.notes ?? 2);
   $('notes-row').hidden = s.clue.level !== 'partial';
@@ -302,6 +309,10 @@ $<HTMLInputElement>('tier').addEventListener('change', (e) => ed.setTier(Number(
 $<HTMLInputElement>('reach').addEventListener('input', (e) => {
   ed.setReach(Number((e.target as HTMLInputElement).value));
   $('reach-out').textContent = String(ed.stage.field.reach);
+});
+$<HTMLInputElement>('reach-all').addEventListener('change', (e) => {
+  ed.setReach((e.target as HTMLInputElement).checked ? 'all' : Number($<HTMLInputElement>('reach').value));
+  syncRuleInputs();
 });
 const clueChanged = () => {
   ed.setClue($<HTMLSelectElement>('clue').value as ClueLevel, Number($<HTMLInputElement>('clue-notes').value));
@@ -350,7 +361,7 @@ $('m-add').addEventListener('click', () => {
 // ---- generate ----------------------------------------------------------------------
 
 const gTier = $<HTMLSelectElement>('g-tier');
-for (const t of TIERS) gTier.add(new Option(`Tier ${t.tier}: ${t.keys} key${t.keys > 1 ? 's' : ''}, ${t.signposts} signposts, ${t.clue} clue, reach ${t.reach}`, String(t.tier)));
+for (const t of TIERS) gTier.add(new Option(`Tier ${t.tier}: ${t.keys} key${t.keys > 1 ? 's' : ''}, ${t.signposts} signposts, ${t.clue} clue, sound ${t.reach === 'all' ? 'everywhere' : `reach ${t.reach}`}, ${t.quiet} quiet`, String(t.tier)));
 $<HTMLInputElement>('g-seed').value = String(Math.floor(Math.random() * 1e6));
 $('g-go').addEventListener('click', () => {
   const spec = TIERS.find((t) => t.tier === Number(gTier.value))!;

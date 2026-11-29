@@ -81,7 +81,7 @@ describe('stageMetrics', () => {
     expect(m.durationMs).toBe(walk.length * 100);
     expect(m.missClicks).toBe(walk.length - 1);
     expect(m.towardRate).toBe(1);
-    expect(m.efficiency!).toBeGreaterThan(0.8);
+    expect(m.efficiency!).toBeGreaterThan(0.65); // a hop path zigzags, so it is longer than the great circle
     expect(m.revisits).toBe(0);
   });
 

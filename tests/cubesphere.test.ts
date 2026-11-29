@@ -80,3 +80,16 @@ describe('cube net', () => {
     expect(netOf(4, 0, 0)).toEqual([1.5, 1.5]);
   });
 });
+
+import { patchColors } from '../src/world/paint';
+
+describe('patch colours', () => {
+  const world = new CubeSphere(5);
+  it('are reproducible and vary across the sphere', () => {
+    const a = patchColors(world, 42);
+    expect(a).toEqual(patchColors(world, 42));
+    expect(a).toHaveLength(150);
+    expect(new Set(a).size).toBeGreaterThan(20);
+    expect(patchColors(world, 43)).not.toEqual(a);
+  });
+});

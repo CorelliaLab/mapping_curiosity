@@ -45,6 +45,79 @@ $('csv').addEventListener('click', () => {
   a.click();
 });
 
+// ---- sample data ----------------------------------------------------------------
+
+interface SampleIndex {
+  note: string;
+  sessions: { file: string; participant: string; skill?: number[] }[];
+}
+let cohort: { session: SessionFile; metrics: StageMetrics[] }[] = [];
+
+void fetch('./sample/index.json')
+  .then((r) => (r.ok ? (r.json() as Promise<SampleIndex>) : null))
+  .then((index) => {
+    if (!index?.sessions.length) return;
+    const go = () => void loadSample(index);
+    $('sample').hidden = false;
+    $('sample').addEventListener('click', go);
+    $('sample-empty').hidden = false;
+    $('sample-empty').querySelector('button')!.addEventListener('click', go);
+    if (new URLSearchParams(location.search).has('sample')) go();
+  })
+  .catch(() => {});
+
+async function loadSample(index: SampleIndex): Promise<void> {
+  $('sample').textContent = 'Loading…';
+  const files = await Promise.all(index.sessions.map((s) => fetch(`./sample/${s.file}`).then((r) => r.json() as Promise<SessionFile>)));
+  $('sample').textContent = 'Sample data';
+  cohort = files.map((session) => ({ session, metrics: sessionMetrics(session) }));
+  $('cohort-note').textContent = `· ${files.length} simulated participants (not real data)`;
+  $('cohort').hidden = false;
+  renderCohort();
+  open(files[0]);
+}
+
+/** Path efficiency by tier: one faint line per participant, the mean in gold. */
+function renderCohort(): void {
+  const tiers = [...new Set(cohort.flatMap((c) => c.metrics.map((m) => m.tier)))].sort((a, b) => a - b);
+  const W = 640, H = 200, left = 36, right = 16, top = 14, bottom = 30;
+  const x = (t: number) => left + ((tiers.indexOf(t) + 0.5) / tiers.length) * (W - left - right);
+  const y = (v: number) => top + (1 - v) * (H - top - bottom);
+  const lines = cohort.map((c) => c.metrics.filter((m) => m.efficiency !== null).map((m) => [x(m.tier), y(m.efficiency!)] as const));
+  const mean = tiers.map((t) => {
+    const vals = cohort.flatMap((c) => c.metrics.filter((m) => m.tier === t && m.efficiency !== null).map((m) => m.efficiency!));
+    return { t, v: vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length), n: vals.length };
+  });
+  const poly = (pts: readonly (readonly [number, number])[]) => pts.map((p) => p.join(',')).join(' ');
+  $('cohort-chart').innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Path efficiency by tier for each participant and the mean">` +
+    [0, 0.5, 1].map((v) => `<line class="axis" x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}"/><text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('') +
+    tiers.map((t) => `<text x="${x(t)}" y="${H - 10}" text-anchor="middle">tier ${t}</text>`).join('') +
+    lines.map((pts, i) => `<polyline class="person" data-i="${i}" points="${poly(pts)}"><title>${escape(cohort[i].session.participant)}</title></polyline>`).join('') +
+    `<polyline class="mean" points="${poly(mean.map((m) => [x(m.t), y(m.v)]))}"/>` +
+    mean.map((m) => `<circle class="mean-dot" cx="${x(m.t)}" cy="${y(m.v)}" r="5"><title>Tier ${m.t}: mean efficiency ${m.v.toFixed(2)} (${m.n} participants)</title></circle>`).join('') +
+    `<text class="val" x="${x(tiers[tiers.length - 1]) + 8}" y="${y(mean[mean.length - 1].v) + 4}">mean</text>` +
+    `</svg><p class="quiet" style="margin:4px 0 0">Path efficiency (ideal ÷ actual, 1 = perfect) by tier. Faint lines are participants; hover for names. Click a row below to replay that session.</p>`;
+  const head = `<tr><th>Participant</th>${tiers.map((t) => `<th>Tier ${t}</th>`).join('')}<th>Total time</th></tr>`;
+  $('cohort-table').innerHTML =
+    head +
+    cohort
+      .map((c, i) => {
+        const cells = tiers.map((t) => {
+          const m = c.metrics.find((k) => k.tier === t);
+          return `<td>${m?.efficiency == null ? '–' : m.efficiency.toFixed(2)}</td>`;
+        });
+        const total = c.metrics.reduce((a, m) => a + (m.durationMs ?? 0), 0);
+        return `<tr data-i="${i}" tabindex="0"><td>${escape(c.session.participant)}</td>${cells.join('')}<td>${fmtSecs(total)}</td></tr>`;
+      })
+      .join('');
+  $('cohort-table').querySelectorAll<HTMLTableRowElement>('tr[data-i]').forEach((tr) => {
+    const pick = () => open(cohort[Number(tr.dataset.i)].session);
+    tr.addEventListener('click', pick);
+    tr.addEventListener('keydown', (e) => e.key === 'Enter' && pick());
+  });
+}
+
 function open(s: SessionFile): void {
   if (s.format !== SESSION_FORMAT) {
     alertInline('That file is not a session file.');
@@ -59,6 +132,9 @@ function open(s: SessionFile): void {
   renderCurve();
   renderTabs();
   selectStage(0);
+  $('cohort-table').querySelectorAll<HTMLTableRowElement>('tr[data-i]').forEach((tr) =>
+    tr.classList.toggle('current', cohort[Number(tr.dataset.i)]?.session === s),
+  );
 }
 
 function alertInline(msg: string): void {

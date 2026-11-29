@@ -17,6 +17,9 @@ python -m mapping_curiosity simulate --stages ../stages/t1.json ../stages/t2-a.j
   ../stages/t3-b.json ../stages/t4-c.json ../stages/t5-a.json --n 12 --out simulated/
 python -m mapping_curiosity report 'simulated/*.json' --out report/
 
+# Or the sample sessions the viewer shows (recorded by the real game's auto-player)
+python -m mapping_curiosity report '../public/sample/S*.json' --out report/
+
 pytest   # parity with the TypeScript world/sound field, and model recovery
 ```
 

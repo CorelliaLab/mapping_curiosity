@@ -4,16 +4,26 @@ import { motifById } from './motifs';
 /**
  * The sound field: what every cell plays, computed from the stage's landmarks.
  *
- * A landmark cell plays its whole motif. Cells within `reach` hops of their
- * nearest landmark play the first few notes of that motif, fewer and duller
- * the further away they are. Cells beyond reach all play the same soft "far"
- * tone, which carries no direction. Walking toward a landmark therefore means
+ * A landmark cell plays its whole motif. Every other cell plays the first few
+ * notes of its nearest landmark's motif, fewer, quieter and duller the further
+ * away it is, so the whole sphere becomes a sound topology: territories around
+ * each landmark, each a slope toward its peak. Walking toward a landmark means
  * hearing more of its motif, more brightly.
+ *
+ * `reach` is how many hops the sound carries. "all" (the default for stages)
+ * stretches it so every cell hears something. With a number, cells beyond it
+ * play the soft "far" tone. Cells listed in `quiet` always play the far tone:
+ * a few deliberate dead zones that a player can use as anchors.
  */
 
 export interface FieldLandmark {
   cell: number;
   motif: string;
+}
+
+export interface FieldSpec {
+  reach: number | 'all';
+  quiet?: readonly number[];
 }
 
 export type CellSound =
@@ -33,8 +43,24 @@ export function fragmentLength(len: number, hops: number, reach: number): number
   return Math.max(1, Math.round(len * (1 - hops / (reach + 1))));
 }
 
-export function computeField(world: CubeSphere, landmarks: readonly FieldLandmark[], reach: number): CellSound[] {
+/** Hops from every cell to its nearest landmark. */
+export function nearestHops(world: CubeSphere, landmarks: readonly FieldLandmark[]): number[] {
+  const tables = landmarks.map((l) => world.hopsFrom(l.cell));
+  return world.cells.map((c) => (tables.length ? Math.min(...tables.map((t) => t[c.id])) : Infinity));
+}
+
+/** The reach in hops that a field spec works out to ("all" = the furthest any cell is from a landmark). */
+export function effectiveReach(world: CubeSphere, landmarks: readonly FieldLandmark[], spec: FieldSpec): number {
+  if (spec.reach !== 'all') return spec.reach;
+  const quiet = new Set(spec.quiet ?? []);
+  const near = nearestHops(world, landmarks).filter((_, c) => !quiet.has(c));
+  return near.length && landmarks.length ? Math.max(1, ...near) : 0;
+}
+
+export function computeField(world: CubeSphere, landmarks: readonly FieldLandmark[], spec: FieldSpec): CellSound[] {
   const hopTables = landmarks.map((l) => world.hopsFrom(l.cell));
+  const reach = effectiveReach(world, landmarks, spec);
+  const quiet = new Set(spec.quiet ?? []);
   return world.cells.map((cell) => {
     if (landmarks.length === 0) return { kind: 'far', landmark: -1, hops: Infinity, notes: 0, gain: FAR_GAIN, brightness: 0 };
     // Nearest landmark by hops; ties broken by great-circle distance, then by index.
@@ -50,7 +76,7 @@ export function computeField(world: CubeSphere, landmarks: readonly FieldLandmar
     const len = motifById(landmarks[best].motif).notes.length;
     const t = hops / (reach + 1);
     if (hops === 0) return { kind: 'landmark', landmark: best, hops: 0, notes: len, gain: FULL_GAIN, brightness: 1 };
-    if (hops > reach) return { kind: 'far', landmark: best, hops, notes: 0, gain: FAR_GAIN, brightness: 0 };
+    if (hops > reach || quiet.has(cell.id)) return { kind: 'far', landmark: best, hops, notes: 0, gain: FAR_GAIN, brightness: 0 };
     return {
       kind: 'fragment',
       landmark: best,

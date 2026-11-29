@@ -30,7 +30,7 @@ export class StageEditor {
       sequence: [],
       ordered: false,
       clue: { level: 'literal' },
-      field: { reach: 3 },
+      field: { reach: 'all' },
       start: [0, 0, 0, 1],
     });
   }
@@ -42,6 +42,7 @@ export class StageEditor {
   /** Place a landmark; picks an unused preset motif if none is given. */
   add(cell: number, role: Role, motif?: string): void {
     if (this.landmarkAt(cell) >= 0) return;
+    if (this.isQuiet(cell)) this.toggleQuiet(cell);
     const used = new Set(this.stage.landmarks.map((l) => l.motif));
     const pick = motif ?? MOTIFS.find((m) => !used.has(m.id))?.id ?? MOTIFS[0].id;
     this.stage.landmarks.push({ cell, motif: pick, role });
@@ -96,8 +97,24 @@ export class StageEditor {
     return this.world.cellAt(viewCenter(this.stage.start));
   }
 
-  setReach(reach: number): void {
-    this.stage.field.reach = Math.max(0, Math.round(reach));
+  /** A number of hops, or "all" for sound everywhere. */
+  setReach(reach: number | 'all'): void {
+    this.stage.field.reach = reach === 'all' ? 'all' : Math.max(0, Math.round(reach));
+    this.touch();
+  }
+
+  isQuiet(cell: number): boolean {
+    return (this.stage.field.quiet ?? []).includes(cell);
+  }
+
+  /** Make a cell a dead zone (or stop it being one). Landmark cells can't be quiet. */
+  toggleQuiet(cell: number): void {
+    if (this.landmarkAt(cell) >= 0) return;
+    const q = new Set(this.stage.field.quiet ?? []);
+    if (q.has(cell)) q.delete(cell);
+    else q.add(cell);
+    this.stage.field.quiet = [...q].sort((a, b) => a - b);
+    if (!this.stage.field.quiet.length) delete this.stage.field.quiet;
     this.touch();
   }
 
@@ -154,7 +171,9 @@ export class StageEditor {
     }
     const keyHops = sequence.map((i) => this.world.hopsFrom(landmarks[i].cell));
     const start = this.startCell;
-    if (keyHops.some((h) => h[start] <= field.reach)) warnings.push('The start view is inside a key’s sound, so the first click already points the way.');
+    if (keyHops.some((h) => h[start] <= 2)) warnings.push('The start view is within 2 cells of a key, so it is found almost at once.');
+    const quiet = field.quiet ?? [];
+    if (quiet.length > 6) warnings.push(`${quiet.length} quiet cells is a lot: dead zones work best as a few rare anchors.`);
     const motifs = landmarks.map((l) => l.motif);
     if (new Set(motifs).size < motifs.length) warnings.push('Two landmarks share a motif.');
     if (this.stage.clue.level === 'partial') {

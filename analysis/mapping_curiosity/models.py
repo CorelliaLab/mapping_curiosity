@@ -67,7 +67,7 @@ def stage_features(file: dict, prev: int, clicked: set[int], found: set[int], ob
     world = world_for(file["gridSize"])
     field = compute_field(world, file)
     lms = file["landmarks"]
-    reach = file["field"]["reach"]
+    reach = field.reach
     slot_of = {li: s for s, li in enumerate(file["sequence"])}
     unfound = [li for li, s in slot_of.items() if s not in found]
     # The keys worth heading for now: in ordered stages only the next one (the HUD
@@ -90,7 +90,9 @@ def stage_features(file: dict, prev: int, clicked: set[int], found: set[int], ob
     belief = np.zeros(world.count)
     excluded = np.zeros(world.count, bool)
     for o in observed:
-        if field.kind[o] == 0:  # far tone: no landmark within reach of o
+        if field.quiet[o]:  # a dead zone says only that o itself is not a landmark
+            excluded[o] = True
+        elif field.kind[o] == 0:  # far tone: no landmark within reach of o
             excluded |= world.hops[o] <= reach
         elif field.kind[o] == 1:  # a fragment: the landmark itself is not here
             excluded[o] = True

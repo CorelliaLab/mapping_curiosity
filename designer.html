@@ -29,6 +29,7 @@
           <span><i class="sw key"></i>key (number = clue order)</span>
           <span><i class="sw sign"></i>signpost</span>
           <span><i class="sw start"></i>start view</span>
+          <span><i class="sw hatch"></i>quiet cell</span>
           <span><i class="sw sel"></i>selected</span>
         </div>
       </section>
@@ -50,6 +51,7 @@
             <label>Stage id <input id="sid" /></label>
             <label>Tier <input id="tier" type="number" min="1" max="9" /></label>
             <label>Sound reach (cells) <input id="reach" type="range" min="0" max="6" /><output id="reach-out"></output></label>
+            <label class="check"><input id="reach-all" type="checkbox" /> Sound everywhere (each cell hears its nearest landmark)</label>
             <label>Clue
               <select id="clue">
                 <option value="literal">Literal: key motifs as they sound</option>

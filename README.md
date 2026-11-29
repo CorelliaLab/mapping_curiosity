@@ -27,6 +27,7 @@ Useful URLs while developing:
 - `?stage=t3-b` or `?stages=t1,t4-a` skips the start screen and plays those stages.
 - `?debug` shows the hovered cell and its sound; `?debug=field` also paints the
   sound field (keys in red, each landmark's territory in its own tint).
+- `?cursor` draws a visible cursor, for screen recordings.
 - Space plays the stage's clue.
 
 Pushing to `main` deploys to GitHub Pages.
@@ -55,9 +56,17 @@ Each stage places a few landmarks on the sphere. Each landmark has a motif (2 to
 notes). Keys are the landmarks named by the clue; signposts are the others.
 
 - A landmark cell plays its whole motif.
-- Cells within `reach` hops play the first few notes of their nearest landmark's
-  motif: fewer, quieter and duller with distance.
-- Cells beyond reach all play the same soft low tone, which gives no direction.
+- Every other cell plays the first few notes of its nearest landmark's motif:
+  fewer, quieter and duller with distance. With `"reach": "all"` (every stage in
+  the pool) this covers the whole sphere, so the surface is one continuous sound
+  topology. A number instead limits the sound to that many hops.
+- A few **quiet cells** (`field.quiet`) play only a soft low tone that gives no
+  direction. They are rare on purpose (2 to 4 per stage), so a participant can
+  use them as anchors.
+
+The sphere is also painted in coloured patches, chosen from the stage's
+`visualSeed` and unrelated to the sound, so participants can tell one side from
+another without the colours giving keys away.
 
 Clue levels: `literal` (key motifs as they sound on the sphere), `revoiced` (same
 notes, neutral instrument), `partial` (only the first notes of each motif, in the
@@ -65,9 +74,23 @@ neutral instrument).
 
 ## Data
 
-At the end of a run the page downloads `session-<participant>-<time>.json` and
-keeps a copy in that browser (also saved after every stage). Open it in
-`viewer.html` to replay each stage and export metrics as CSV.
+There is no server yet. The site is static, and data stays with whoever ran the
+session:
+
+1. At the end of a run the page downloads `session-<participant>-<time>.json`.
+   The "Save data" button on the end screen downloads it again.
+2. A copy is kept in that browser (saved after every stage too), so a crashed or
+   closed tab loses little. `viewer.html` lists these copies.
+3. Collect the files into a folder, open any of them in `viewer.html` to replay
+   each stage and export metrics as CSV, and run `analysis/` on the folder for
+   model fits and figures.
+
+**Sample data.** `public/sample/` holds ten simulated sessions, recorded by the
+real game with its auto-player standing in for participants whose skill grows
+from stage to stage. They are not real people. Click "Sample data" in the viewer
+to see a cohort summary and replay any of them, or run the analysis on them:
+`python -m mapping_curiosity report '../public/sample/S*.json' --out report/`.
+Remake them with `scripts/make-sample.mjs` (instructions at its top).
 
 A session file holds the stage files it used, a 30 Hz sample table
 (`t, stage, qx, qy, qz, qw, sx, sy, px, py, pz, cell, keys`) and an event list
@@ -91,3 +114,28 @@ To use a stage in the experiment, commit its JSON to `stages/` with a pool id:
 file named that way joins its tier's pool and participants are spread across them.
 Files with other names load (for `?stage=`) but are never assigned. `npm run stages`
 only rewrites the ids generated from `src/stages/tiers.ts` (`t1`, `t2-a` ... `t5-c`).
+
+## Future direction: a server
+
+If the pilots go well, the next step is a small backend so sessions arrive
+without anyone emailing files. The session file format would not change. The
+cheapest options, in order of effort:
+
+- **Google Apps Script web app** writing each uploaded session into a Drive
+  folder the lab owns. No hosting, and the files land where the analysis can
+  read them.
+- **Supabase** (Postgres plus storage, free tier): a `sessions` table keyed by
+  participant and time, row-level security so the page can insert but not read,
+  and a researcher login for the viewer to list and open sessions directly.
+
+Either way the page would upload after every stage (as it now saves locally),
+keep the local copy and the download as a fallback, and the viewer would gain a
+"From server" list beside "Saved in this browser". Consent text and data
+retention rules should be settled with the ethics review before it goes live.
+
+## For presentations
+
+The game can play itself with a visible cursor, which is handy for talks and
+screen recordings: [mapping_curiosity/?demo](https://corellialab.github.io/mapping_curiosity/?demo).
+Add `&loop` to restart at the end, `&speed=1.5` to go faster, or `&stage=t3-a`
+to show one stage. Please don't share it with people who may take part.

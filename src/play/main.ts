@@ -7,6 +7,7 @@ import { Game } from './game';
 import { Recorder } from '../record/recorder';
 import { download, saveLocal } from '../record/storage';
 import { loadDraft } from '../designer/drafts';
+import { DemoPlayer } from './demo';
 
 /**
  * The participant page.
@@ -19,6 +20,11 @@ import { loadDraft } from '../designer/drafts';
  *   ?debug               show cell and sound info; ?debug=field also paints the sound field
  *   ?nodownload          don't download the session file automatically at the end
  *   ?download            do download it, even for ?stage / ?stages / ?draft runs
+ *   ?cursor              draw a visible cursor (for screen recordings)
+ *   ?demo                the game plays itself with a visible cursor; nothing is saved.
+ *                        Combine with ?stage / ?stages; ?speed=1.5 plays faster; ?loop restarts at the end;
+ *                        ?skill=0.3,0.6,0.9 sets how often it follows the sound, per stage;
+ *                        ?record keeps a session file (as window.sessionFile) for making sample data.
  */
 const params = new URLSearchParams(location.search);
 const debug = params.get('debug');
@@ -31,11 +37,22 @@ const lookup = (id: string): StageFile => {
 };
 
 const fixed = params.get('stage') ?? params.get('stages') ?? params.get('draft');
+const demo = params.has('demo');
 const startScreen = $('start');
 const pidInput = $<HTMLInputElement>('pid');
 pidInput.value = params.get('pid') ?? '';
 
-if (fixed) {
+if (demo) {
+  startScreen.hidden = true;
+  const go = $('demo-go');
+  go.hidden = false;
+  // Browsers only start audio from a click, so the demo waits for one.
+  go.addEventListener('click', () => {
+    audio();
+    go.hidden = true;
+    void begin('demo', fixed ? fixed.split(',').map((s) => s.trim()) : assignStages(params.get('pid') ?? `demo-${Date.now()}`));
+  }, { once: true });
+} else if (fixed) {
   startScreen.hidden = true;
   void begin('dev', fixed.split(',').map((s) => s.trim()));
 } else {
@@ -56,6 +73,26 @@ async function begin(participant: string, stageIds: string[]): Promise<void> {
   Object.assign(window, { game });
   $('hint').hidden = false;
   if (debug !== null) attachDebug(game);
+  if (demo || params.has('cursor')) attachCursor(game);
+
+  if (demo) {
+    $('hint').hidden = true;
+    const skill = (params.get('skill') ?? '1').split(',').map(Number).filter((x) => x >= 0 && x <= 1);
+    const player = new DemoPlayer(game, Number(params.get('speed')) || 1, skill.length ? skill : [1]);
+    const recorder = params.has('record') ? new Recorder(game, params.get('pid') ?? 'demo', stages) : null;
+    Object.assign(window, { player, recorder });
+    recorder?.start();
+    game.events.emit({ type: 'session-start', participant: params.get('pid') ?? 'demo', stages: stageIds });
+    void player.run();
+    await game.play();
+    game.events.emit({ type: 'session-end' });
+    player.stop();
+    if (recorder) Object.assign(window, { sessionFile: recorder.file() });
+    $('end').hidden = false;
+    $('save').hidden = true;
+    if (params.has('loop')) setTimeout(() => location.reload(), 5000);
+    return;
+  }
 
   const recorder = new Recorder(game, participant, stages);
   Object.assign(window, { recorder });
@@ -75,6 +112,20 @@ async function begin(participant: string, stageIds: string[]): Promise<void> {
   // Dev and playtest runs (?stage, ?stages, ?draft) don't download unless asked with ?download.
   if (!params.has('nodownload') && (!fixed || params.has('download'))) download(file);
   $('save').addEventListener('click', () => download(file));
+}
+
+/** A pixel arrow that follows the pointer (real or the demo's), so screen recordings show where clicks land. */
+function attachCursor(game: Game): void {
+  const el = $('cursor');
+  el.hidden = false;
+  document.body.classList.add('show-cursor');
+  const tick = () => {
+    const p = game.pointerPos;
+    if (p) el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+    el.style.opacity = p ? '1' : '0';
+    requestAnimationFrame(tick);
+  };
+  tick();
 }
 
 function attachDebug(game: Game): void {

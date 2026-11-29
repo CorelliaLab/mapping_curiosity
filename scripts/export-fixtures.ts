@@ -17,7 +17,7 @@ const out = {
   fields: Object.fromEntries(
     ['t1', 't3-a', 't5-b'].map((id) => {
       const s = stage(id);
-      return [id, computeField(world, s.landmarks, s.field.reach).map((f) => [f.kind, f.landmark, f.hops, f.notes])];
+      return [id, computeField(world, s.landmarks, s.field).map((f) => [f.kind, f.landmark, f.hops, f.notes])];
     }),
   ),
 };
