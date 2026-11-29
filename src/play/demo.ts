@@ -86,7 +86,16 @@ export class DemoPlayer {
     // Running out of patience: head straight for the nearest wanted key.
     const cheat = this.visited.size > 30;
     const follows = Math.random() < this.skillNow;
-    const target = follows && heard && heard.kind !== 'far' && wanted.includes(heard.landmark) ? heard.landmark : cheat ? wanted[0] : -1;
+    // A skilled player also remembers where it heard a wanted key before, and goes back.
+    const remembered = [...this.visited].reverse().map((c) => field[c]).find((f) => f.kind !== 'far' && wanted.includes(f.landmark));
+    const target =
+      follows && heard && heard.kind !== 'far' && wanted.includes(heard.landmark)
+        ? heard.landmark
+        : follows && remembered
+          ? remembered.landmark
+          : cheat
+            ? wanted[0]
+            : -1;
     if (target >= 0) {
       const hops = world.hopsFrom(file.landmarks[target].cell);
       const steps = world.cells[from].neighbors.filter((n) => hops[n] < hops[from]);
@@ -95,6 +104,22 @@ export class DemoPlayer {
         const one = steps[Math.floor(Math.random() * steps.length)];
         const two = world.cells[one].neighbors.filter((n) => hops[n] < hops[one]);
         return hops[from] > 3 && two.length ? two[Math.floor(Math.random() * two.length)] : one;
+      }
+    }
+    // Hearing only landmarks it doesn't want (signposts, keys already found): head for
+    // the part of the sphere furthest from all of them, where a wanted key must be.
+    if (follows && heard && heard.kind !== 'far') {
+      const known = [...new Set([...this.visited].map((c) => field[c]).filter((f) => f.kind !== 'far').map((f) => f.landmark))];
+      const tables = known.map((li) => world.hopsFrom(file.landmarks[li].cell));
+      const spread = (c: number) => Math.min(...tables.map((t) => t[c]));
+      const near = world.hopsFrom(from);
+      const options = world.cells
+        .map((c) => c.id)
+        .filter((c) => !this.visited.has(c) && near[c] >= 2 && near[c] <= 3 && spread(c) > spread(from));
+      if (options.length) {
+        const scored = options.map((c) => ({ c, v: spread(c) + this.cameraPos(c).z * 0.5 + Math.random() * 0.5 }));
+        scored.sort((a, b) => b.v - a.v);
+        return scored[0].c;
       }
     }
     // Roam: an unvisited cell 2 to 4 hops away, preferring ones the camera already shows.
