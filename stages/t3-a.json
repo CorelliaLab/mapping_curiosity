@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "t3-a",
+  "tier": 3,
+  "gridSize": 5,
+  "seed": 301,
+  "landmarks": [
+    {
+      "cell": 35,
+      "motif": "valley",
+      "role": "key"
+    },
+    {
+      "cell": 91,
+      "motif": "knock",
+      "role": "key"
+    },
+    {
+      "cell": 17,
+      "motif": "step",
+      "role": "key"
+    },
+    {
+      "cell": 55,
+      "motif": "fall",
+      "role": "signpost"
+    },
+    {
+      "cell": 77,
+      "motif": "drop",
+      "role": "signpost"
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2
+  ],
+  "ordered": false,
+  "clue": {
+    "level": "revoiced"
+  },
+  "field": {
+    "reach": 3
+  },
+  "start": [
+    0,
+    -0.951057,
+    0,
+    0.309017
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "t2-a",
+  "tier": 2,
+  "gridSize": 5,
+  "seed": 201,
+  "landmarks": [
+    {
+      "cell": 77,
+      "motif": "turn",
+      "role": "key"
+    },
+    {
+      "cell": 47,
+      "motif": "knock",
+      "role": "key"
+    },
+    {
+      "cell": 18,
+      "motif": "drop",
+      "role": "signpost"
+    }
+  ],
+  "sequence": [
+    1,
+    0
+  ],
+  "ordered": false,
+  "clue": {
+    "level": "literal"
+  },
+  "field": {
+    "reach": 4
+  },
+  "start": [
+    0,
+    0,
+    0,
+    1
+  ]
+}

@@ -16,7 +16,15 @@ npm install
 npm run dev      # http://localhost:5173  (add ?debug to see cell ids)
 npm test         # unit tests for the world, rotation and picking
 npm run build    # type check + production build into dist/
+npm run stages   # regenerate stages/*.json from the tier table
 ```
+
+Useful URLs while developing:
+
+- `?stage=t3-b` loads a specific stage (default `t1`, the tutorial).
+- `?debug` shows the hovered cell and its sound; `?debug=field` also paints the
+  sound field (keys in red, each landmark's territory in its own tint).
+- Space plays the stage's clue.
 
 Pushing to `main` deploys to GitHub Pages.
 
@@ -25,7 +33,23 @@ Pushing to `main` deploys to GitHub Pages.
 | Path | What lives there |
 | --- | --- |
 | `src/world/` | Cube-sphere cells, neighbours, distances. No browser code. |
-| `src/audio/` | Web Audio synth (motifs and the sound field arrive in phase 2). |
+| `src/audio/` | Web Audio synth, motif library, the sound field, playback. |
+| `src/stages/` | Stage file schema, tier table, seeded generator, clue builder, participant assignment. |
+| `stages/` | The stage pool as JSON: `t1` (tutorial) and `t2-a` ... `t5-c`. |
 | `src/game/` | Rotation controls, picking, the Three.js sphere view. |
 | `src/play/` | The participant page. |
 | `tests/` | Vitest unit tests. |
+
+## How a stage sounds
+
+Each stage places a few landmarks on the sphere. Each landmark has a motif (2 to 4
+notes). Keys are the landmarks named by the clue; signposts are the others.
+
+- A landmark cell plays its whole motif.
+- Cells within `reach` hops play the first few notes of their nearest landmark's
+  motif: fewer, quieter and duller with distance.
+- Cells beyond reach all play the same soft low tone, which gives no direction.
+
+Clue levels: `literal` (key motifs as they sound on the sphere), `revoiced` (same
+notes, neutral instrument), `partial` (only the first notes of each motif, in the
+neutral instrument).
