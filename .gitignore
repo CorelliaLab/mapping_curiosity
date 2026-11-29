@@ -3,3 +3,8 @@ dist/
 .DS_Store
 *.log
 coverage/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+report/
+simulated/

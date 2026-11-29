@@ -17,6 +17,7 @@ npm run dev      # http://localhost:5173  (add ?debug to see cell ids)
 npm test         # unit tests for the world, rotation and picking
 npm run build    # type check + production build into dist/
 npm run stages   # regenerate stages/*.json from the tier table
+npm run fixtures # refresh the Python parity fixtures after changing the world or sound field
 ```
 
 Useful URLs while developing:
@@ -46,6 +47,7 @@ Pushing to `main` deploys to GitHub Pages.
 | `src/hud/` | Pixel-art key slots, clue replay button, progress dots. |
 | `src/play/` | The participant page. |
 | `tests/` | Vitest unit tests. |
+| `analysis/` | Python: metrics, choice-model fits (random walk → sound map), figures. See `analysis/README.md`. |
 
 ## How a stage sounds
 
