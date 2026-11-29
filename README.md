@@ -39,6 +39,9 @@ Pushing to `main` deploys to GitHub Pages.
 | `src/stages/` | Stage file schema, tier table, seeded generator, clue builder, participant assignment. |
 | `stages/` | The stage pool as JSON: `t1` (tutorial) and `t2-a` ... `t5-c`. |
 | `src/game/` | Rotation controls, picking, the Three.js sphere view, stage rules, game events. |
+| `src/record/` | Session file format, 30 Hz recorder, download and in-browser backup. |
+| `src/metrics/` | Per-stage metrics: time, clicks, path length vs ideal, efficiency, toward-rate. |
+| `src/viewer/` | Researcher page (`viewer.html`): learning curve, replay on the unfolded cube, CSV export. |
 | `src/hud/` | Pixel-art key slots, clue replay button, progress dots. |
 | `src/play/` | The participant page. |
 | `tests/` | Vitest unit tests. |
@@ -56,3 +59,14 @@ notes). Keys are the landmarks named by the clue; signposts are the others.
 Clue levels: `literal` (key motifs as they sound on the sphere), `revoiced` (same
 notes, neutral instrument), `partial` (only the first notes of each motif, in the
 neutral instrument).
+
+## Data
+
+At the end of a run the page downloads `session-<participant>-<time>.json` and
+keeps a copy in that browser (also saved after every stage). Open it in
+`viewer.html` to replay each stage and export metrics as CSV.
+
+A session file holds the stage files it used, a 30 Hz sample table
+(`t, stage, qx, qy, qz, qw, sx, sy, px, py, pz, cell, keys`) and an event list
+(stage start/end, clue plays, every click and what it did). Metrics are computed
+from the file afterwards, so they can be redefined without new data.

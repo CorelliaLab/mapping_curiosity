@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Session Viewer</title>
+    <link rel="stylesheet" href="./src/viewer/viewer.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>Session viewer</h1>
+      <div class="load">
+        <label class="button">Open session file<input id="file" type="file" accept=".json,application/json" hidden /></label>
+        <select id="recent" aria-label="Sessions saved in this browser"><option value="">Saved in this browser…</option></select>
+        <button id="csv" type="button" disabled>Metrics CSV</button>
+      </div>
+    </header>
+
+    <main id="empty" class="empty">
+      <p>Drop a session file here, or open one above.</p>
+      <p class="quiet">Session files are downloaded at the end of each participant's run. A copy is also kept in the browser that ran it.</p>
+    </main>
+
+    <main id="main" class="main" hidden>
+      <section class="summary" id="summary"></section>
+
+      <section class="card">
+        <h2>Learning curve</h2>
+        <div id="curve" class="curve"></div>
+      </section>
+
+      <section class="card">
+        <div class="stage-head">
+          <h2>Replay</h2>
+          <div id="tabs" class="tabs" role="tablist"></div>
+        </div>
+        <canvas id="map" class="map"></canvas>
+        <div class="legend">
+          <span><i class="sw key"></i>key</span>
+          <span><i class="sw sign"></i>signpost</span>
+          <span><i class="sw start"></i>start view</span>
+          <span><i class="dot miss"></i>click</span>
+          <span><i class="dot hit"></i>key found</span>
+          <span><i class="dot early"></i>too early</span>
+        </div>
+        <div class="player">
+          <button id="play" type="button">Play</button>
+          <select id="speed" aria-label="Playback speed">
+            <option value="1">1×</option>
+            <option value="4" selected>4×</option>
+            <option value="16">16×</option>
+          </select>
+          <input id="scrub" type="range" min="0" max="1000" value="1000" aria-label="Time" />
+          <span id="clock" class="clock">0.0 s</span>
+        </div>
+        <table class="metrics" id="metrics"></table>
+      </section>
+    </main>
+    <script type="module" src="./src/viewer/main.ts"></script>
+  </body>
+</html>

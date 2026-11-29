@@ -8,6 +8,24 @@ import { Hud } from '../hud/hud';
 import { loadStage, type LoadedStage } from '../stages/runtime';
 import type { StageFile } from '../stages/schema';
 import { CubeSphere } from '../world/cubesphere';
+import type { Vec3 } from '../world/vec';
+import type { TurnKey } from '../game/rotation';
+
+/** What the participant is doing right now, for the recorder. */
+export interface Probe {
+  /** Stage index, or -1 between stages. */
+  stage: number;
+  /** Sphere orientation quaternion [x, y, z, w]. */
+  q: [number, number, number, number];
+  /** Cursor position in the canvas, 0..1 on each axis, or null when outside. */
+  screen: [number, number] | null;
+  /** Point under the cursor on the unit sphere (sphere frame), or null. */
+  point: Vec3 | null;
+  /** Cell under the cursor, or -1. */
+  cell: number;
+  /** Turn keys held. */
+  held: TurnKey[];
+}
 
 const FOUND_COLOR = '#f2c14e';
 const CLUE_DELAY = 0.7; // seconds after a stage appears before its clue plays
@@ -27,6 +45,7 @@ export class Game {
   private run!: StageRun;
   private index = -1;
   private pointer: { x: number; y: number } | null = null;
+  private hit: Vec3 | null = null;
   private input = false;
   private last = performance.now();
   private resolveDone: (() => void) | null = null;
@@ -51,6 +70,22 @@ export class Game {
 
   get hoveredCell(): number {
     return this.view.hoveredCell;
+  }
+
+  probe(): Probe {
+    const q = this.rotation.orientation;
+    const r = this.canvas.getBoundingClientRect();
+    const screen: [number, number] | null = this.pointer
+      ? [(this.pointer.x - r.left) / r.width, (this.pointer.y - r.top) / r.height]
+      : null;
+    return {
+      stage: this.input ? this.index : -1,
+      q: [q.x, q.y, q.z, q.w],
+      screen,
+      point: this.hit,
+      cell: this.view.hoveredCell,
+      held: [...this.rotation.held],
+    };
   }
 
   /** Play every stage; resolves when the last one is complete. */
@@ -154,6 +189,7 @@ export class Game {
     this.last = now;
     this.rotation.update(dt);
     const hit = this.input && this.pointer ? this.view.pick(this.pointer.x, this.pointer.y) : null;
+    this.hit = hit;
     this.view.setHover(hit ? this.view.world.cellAt(hit) : -1);
     this.view.render(dt);
     requestAnimationFrame(this.frame);
