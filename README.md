@@ -21,7 +21,9 @@ npm run stages   # regenerate stages/*.json from the tier table
 
 Useful URLs while developing:
 
-- `?stage=t3-b` loads a specific stage (default `t1`, the tutorial).
+- No parameters: the participant flow (start screen, the participant's five
+  assigned stages, end screen). `?pid=P012` pre-fills the id.
+- `?stage=t3-b` or `?stages=t1,t4-a` skips the start screen and plays those stages.
 - `?debug` shows the hovered cell and its sound; `?debug=field` also paints the
   sound field (keys in red, each landmark's territory in its own tint).
 - Space plays the stage's clue.
@@ -36,7 +38,8 @@ Pushing to `main` deploys to GitHub Pages.
 | `src/audio/` | Web Audio synth, motif library, the sound field, playback. |
 | `src/stages/` | Stage file schema, tier table, seeded generator, clue builder, participant assignment. |
 | `stages/` | The stage pool as JSON: `t1` (tutorial) and `t2-a` ... `t5-c`. |
-| `src/game/` | Rotation controls, picking, the Three.js sphere view. |
+| `src/game/` | Rotation controls, picking, the Three.js sphere view, stage rules, game events. |
+| `src/hud/` | Pixel-art key slots, clue replay button, progress dots. |
 | `src/play/` | The participant page. |
 | `tests/` | Vitest unit tests. |
 

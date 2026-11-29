@@ -2,17 +2,90 @@
   --bg: #1d2030;
   --ink: #e8e4d8;
   --quiet: #8b8fa6;
+  --frame: #4a5070;
+  --gold: #f2c14e;
+  --pixel: 'Press Start 2P', ui-monospace, Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
-body { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+body { font-family: var(--pixel); }
+canvas { image-rendering: pixelated; }
 #stage { display: block; width: 100vw; height: 100vh; cursor: crosshair; touch-action: none; }
+
 .hint {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
-  color: var(--quiet); font-size: 14px; letter-spacing: 0.4em; user-select: none;
+  color: var(--quiet); font-size: 12px; letter-spacing: 0.5em; user-select: none; pointer-events: none;
 }
+
+/* Screens */
+.screen {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  background: rgba(17, 19, 30, 0.82); z-index: 10;
+}
+.screen[hidden] { display: none; }
+.panel {
+  display: grid; gap: 16px; justify-items: center; padding: 28px 32px;
+  background: var(--bg); border: 4px solid var(--frame);
+  box-shadow: 0 0 0 4px #11131e, 8px 8px 0 4px #11131e;
+  font-size: 12px; text-align: center; max-width: calc(100vw - 32px);
+}
+.panel p { margin: 0; line-height: 1.8; }
+.panel label { color: var(--quiet); font-size: 10px; letter-spacing: 0.1em; }
+.panel input {
+  font: inherit; color: var(--ink); background: #11131e; border: 3px solid var(--frame);
+  padding: 10px 12px; width: 240px; max-width: 100%; text-align: center; outline: none;
+}
+.panel input:focus { border-color: var(--gold); }
+.panel button {
+  font: inherit; color: #11131e; background: var(--gold); border: none; padding: 12px 20px; cursor: pointer;
+  box-shadow: 4px 4px 0 #8a6a1c;
+}
+.panel button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #8a6a1c; }
+
+/* HUD */
+.hud { position: fixed; inset: 0 0 auto 0; pointer-events: none; z-index: 5; }
+.hud[hidden] { display: none; }
+.hud-bar {
+  display: flex; gap: 14px; align-items: center; justify-content: center;
+  margin: 16px auto 0; width: max-content; max-width: calc(100vw - 32px);
+}
+.hud-speaker {
+  pointer-events: auto; cursor: pointer; width: 48px; height: 48px; padding: 6px;
+  background: #11131e; border: 3px solid var(--frame);
+}
+.hud-speaker canvas { width: 100%; height: 100%; display: block; }
+.hud-speaker.playing { border-color: var(--gold); }
+.hud-slots { display: flex; gap: 10px; }
+.hud-slot {
+  width: 56px; height: 56px; padding: 8px; background: #11131e; border: 3px solid var(--frame);
+  display: grid; place-items: center;
+}
+.hud-slot canvas { width: 100%; height: 100%; display: block; opacity: 0; transform: scale(0.4); transition: opacity 0.2s, transform 0.25s steps(4); }
+.hud-slot.filled { border-color: var(--gold); }
+.hud-slot.filled canvas { opacity: 1; transform: scale(1); }
+.hud-slot.next { animation: blink 1s steps(2) infinite; }
+.hud-slot.nudge { animation: nudge 0.3s steps(6); }
+.hud-slots.done .hud-slot { animation: hop 0.6s steps(6); }
+.hud-slots.done .hud-slot:nth-child(2) { animation-delay: 0.08s; }
+.hud-slots.done .hud-slot:nth-child(3) { animation-delay: 0.16s; }
+.hud-slots.done .hud-slot:nth-child(4) { animation-delay: 0.24s; }
+.hud-progress { position: fixed; top: 22px; right: 20px; display: flex; gap: 6px; }
+.dot { width: 8px; height: 8px; background: var(--frame); }
+.dot.past { background: var(--quiet); }
+.dot.now { background: var(--gold); }
+
+@keyframes blink { 50% { border-color: var(--quiet); } }
+@keyframes nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes hop { 50% { transform: translateY(-10px); } }
+
+@media (max-width: 520px) {
+  .hud-slot { width: 44px; height: 44px; padding: 6px; }
+  .hud-speaker { width: 40px; height: 40px; }
+  .hud-progress { top: auto; bottom: 52px; right: 50%; transform: translateX(50%); }
+}
+
 .debug {
-  position: fixed; top: 12px; left: 12px; margin: 0; padding: 8px 10px;
-  background: rgba(0, 0, 0, 0.45); color: var(--ink); font-size: 12px; line-height: 1.5;
+  position: fixed; bottom: 12px; left: 12px; margin: 0; padding: 8px 10px; z-index: 20;
+  background: rgba(0, 0, 0, 0.55); color: var(--ink); font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
   border-radius: 6px; pointer-events: none;
 }

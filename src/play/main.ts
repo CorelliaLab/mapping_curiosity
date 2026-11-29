@@ -1,102 +1,98 @@
 import { Color } from 'three';
 import { FACES } from '../world/cubesphere';
-import { RotationController, KEY_BINDINGS } from '../game/rotation';
-import { SphereView } from '../game/sphereView';
-import { SoundPlayer } from '../audio/player';
-import { STAGES } from '../stages/pool';
-import { loadStage } from '../stages/runtime';
+import { STAGES, assignStages } from '../stages/pool';
+import type { StageFile } from '../stages/schema';
+import { audio } from '../audio/synth';
+import { Game } from './game';
 
 /**
- * Phase 2 sandbox: load any stage with ?stage=<id> (default: the tutorial),
- * click cells to hear the sound field, press Space to hear the clue.
- * ?debug shows the hovered cell; ?debug=field also paints the landmarks and
- * each cell's sound so the gradient can be checked by eye.
- * The full game loop (key collection, HUD, stage flow) arrives in phase 3.
+ * The participant page.
+ *
+ *   (no params)          start screen -> participant's 5 assigned stages -> end screen
+ *   ?pid=P012            pre-fill the participant id
+ *   ?stage=t3-b          skip the start screen and play just that stage
+ *   ?stages=t1,t4-a      skip the start screen and play these stages
+ *   ?debug               show cell and sound info; ?debug=field also paints the sound field
  */
 const params = new URLSearchParams(location.search);
 const debug = params.get('debug');
-const stageId = params.get('stage') ?? 't1';
-const file = STAGES.get(stageId);
-if (!file) throw new Error(`no stage "${stageId}". Known: ${[...STAGES.keys()].join(', ')}`);
-const stage = loadStage(file);
-const { world } = stage;
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-const rotation = new RotationController();
-rotation.orientation.set(...file.start);
-const canvas = document.getElementById('stage') as HTMLCanvasElement;
-const view = new SphereView(canvas, world, rotation);
-const debugEl = document.getElementById('debug')!;
-debugEl.hidden = debug === null;
-const sound = new SoundPlayer();
+const lookup = (id: string): StageFile => {
+  const s = STAGES.get(id);
+  if (!s) throw new Error(`no stage "${id}". Known: ${[...STAGES.keys()].join(', ')}`);
+  return s;
+};
 
-if (debug === 'field') paintField();
+const fixed = params.get('stage') ?? params.get('stages');
+const startScreen = $('start');
+const pidInput = $<HTMLInputElement>('pid');
+pidInput.value = params.get('pid') ?? '';
 
-let pointer: { x: number; y: number } | null = null;
-
-addEventListener('resize', () => view.resize());
-canvas.addEventListener('pointermove', (e) => (pointer = { x: e.clientX, y: e.clientY }));
-canvas.addEventListener('pointerleave', () => (pointer = null));
-canvas.addEventListener('pointerdown', (e) => {
-  pointer = { x: e.clientX, y: e.clientY };
-  const hit = view.pick(e.clientX, e.clientY);
-  if (!hit) return;
-  const cell = world.cellAt(hit);
-  view.flash(cell);
-  sound.playCell(stage.field[cell], stage.motifs);
-});
-addEventListener('keydown', (e) => {
-  if (e.code === 'Space') {
+if (fixed) {
+  startScreen.hidden = true;
+  void begin('dev', fixed.split(',').map((s) => s.trim()));
+} else {
+  pidInput.focus();
+  $<HTMLFormElement>('start-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!e.repeat) sound.playEvents(stage.clue);
-    return;
-  }
-  const k = KEY_BINDINGS[e.code];
-  if (!k) return;
-  e.preventDefault();
-  rotation.press(k);
-});
-addEventListener('keyup', (e) => {
-  const k = KEY_BINDINGS[e.code];
-  if (k) rotation.release(k);
-});
-addEventListener('blur', () => rotation.releaseAll());
-
-let last = performance.now();
-function frame(now: number) {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
-  rotation.update(dt);
-  const hit = pointer ? view.pick(pointer.x, pointer.y) : null;
-  const cell = hit ? world.cellAt(hit) : -1;
-  view.setHover(cell);
-  view.render(dt);
-  if (debug !== null) {
-    const c = cell >= 0 ? world.cells[cell] : null;
-    const s = c ? stage.field[c.id] : null;
-    debugEl.textContent =
-      `stage ${file!.id}  tier ${file!.tier}  clue ${file!.clue.level}  reach ${file!.field.reach}\n` +
-      (c && s
-        ? `cell ${c.id}  face ${FACES[c.face].name}  i ${c.i} j ${c.j}\n` +
-          `sound ${s.kind}  ${s.kind === 'far' ? '' : `${stage.motifs[s.landmark]} x${s.notes}  `}hops ${s.hops}`
-        : 'cell -');
-  }
-  requestAnimationFrame(frame);
+    const pid = pidInput.value.trim();
+    if (!pid) return;
+    audio(); // unlock audio inside the click
+    startScreen.hidden = true;
+    void begin(pid, assignStages(pid));
+  });
 }
-requestAnimationFrame(frame);
 
-function paintField() {
+async function begin(participant: string, stageIds: string[]): Promise<void> {
+  const stages = stageIds.map(lookup);
+  const game = new Game($('stage'), $('hud-root'), stages);
+  Object.assign(window, { game });
+  $('hint').hidden = false;
+  if (debug !== null) attachDebug(game);
+  game.events.emit({ type: 'session-start', participant, stages: stageIds });
+  await game.play();
+  game.events.emit({ type: 'session-end' });
+  $('hint').hidden = true;
+  $('end').hidden = false;
+}
+
+function attachDebug(game: Game): void {
+  const el = $('debug');
+  el.hidden = false;
+  if (debug === 'field') game.events.on((e) => e.type === 'stage-start' && requestAnimationFrame(() => paintField(game)));
+  const tick = () => {
+    const cur = game.current;
+    const cell = game.hoveredCell;
+    if (cur) {
+      const f = cur.stage.file;
+      const c = cell >= 0 ? cur.stage.world.cells[cell] : null;
+      const s = c ? cur.stage.field[c.id] : null;
+      el.textContent =
+        `stage ${f.id}  tier ${f.tier}  clue ${f.clue.level}  reach ${f.field.reach}  ${f.ordered ? 'ordered' : 'any order'}\n` +
+        `found ${cur.run.found.map((x) => (x ? '#' : '_')).join('')}\n` +
+        (c && s
+          ? `cell ${c.id}  face ${FACES[c.face].name}  i ${c.i} j ${c.j}  ` +
+            `${s.kind}${s.kind === 'far' ? '' : ` ${cur.stage.motifs[s.landmark]} x${s.notes}`}  hops ${s.hops}`
+          : 'cell -');
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+function paintField(game: Game): void {
+  const cur = game.current;
+  if (!cur) return;
   const hues = [0.08, 0.58, 0.33, 0.83, 0.0, 0.5, 0.17, 0.7];
-  const base = new Color('#d9d4c7');
-  for (const c of world.cells) {
-    const s = stage.field[c.id];
+  const base = new Color(game.view.palette.cell);
+  for (const c of cur.stage.world.cells) {
+    const s = cur.stage.field[c.id];
     if (s.kind === 'far') continue;
     const tint = new Color().setHSL(hues[s.landmark % hues.length], 0.65, 0.5);
-    const strength = s.kind === 'landmark' ? 1 : 0.15 + 0.5 * s.brightness;
-    view.setCellColor(c.id, base.clone().lerp(tint, strength));
+    game.view.setCellColor(c.id, base.clone().lerp(tint, s.kind === 'landmark' ? 1 : 0.15 + 0.5 * s.brightness));
   }
-  for (const [cell, i] of stage.landmarkAt) {
-    if (file!.landmarks[i].role === 'key') view.setCellColor(cell, '#c0392b');
+  for (const [cell, i] of cur.stage.landmarkAt) {
+    if (cur.stage.file.landmarks[i].role === 'key') game.view.setCellColor(cell, '#c0392b');
   }
 }
-
-Object.assign(window, { stage, rotation, view, sound });

@@ -4,11 +4,30 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Mapping Curiosity</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./src/play/play.css" />
   </head>
   <body>
     <canvas id="stage"></canvas>
-    <div id="hint" class="hint">W A S D</div>
+    <div id="hud-root"></div>
+    <div id="hint" class="hint" hidden>W A S D</div>
+
+    <section id="start" class="screen">
+      <form id="start-form" class="panel">
+        <label for="pid">Participant</label>
+        <input id="pid" name="pid" autocomplete="off" spellcheck="false" maxlength="40" required />
+        <button type="submit">Start</button>
+      </form>
+    </section>
+
+    <section id="end" class="screen" hidden>
+      <div class="panel">
+        <p>Thank you!</p>
+      </div>
+    </section>
+
     <pre id="debug" class="debug" hidden></pre>
     <script type="module" src="./src/play/main.ts"></script>
   </body>
