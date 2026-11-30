@@ -1,0 +1,115 @@
+{
+  "note": "Simulated sessions made by scripts/make-sample.mjs. Not real participants.",
+  "sessions": [
+    {
+      "file": "S01.json",
+      "participant": "S01",
+      "skill": [
+        0.29,
+        0.36,
+        0.43,
+        0.51,
+        0.58
+      ]
+    },
+    {
+      "file": "S02.json",
+      "participant": "S02",
+      "skill": [
+        0.28,
+        0.41,
+        0.55,
+        0.69,
+        0.82
+      ]
+    },
+    {
+      "file": "S03.json",
+      "participant": "S03",
+      "skill": [
+        0.16,
+        0.26,
+        0.37,
+        0.47,
+        0.58
+      ]
+    },
+    {
+      "file": "S04.json",
+      "participant": "S04",
+      "skill": [
+        0.34,
+        0.53,
+        0.72,
+        0.91,
+        1
+      ]
+    },
+    {
+      "file": "S05.json",
+      "participant": "S05",
+      "skill": [
+        0.18,
+        0.37,
+        0.57,
+        0.76,
+        0.95
+      ]
+    },
+    {
+      "file": "S06.json",
+      "participant": "S06",
+      "skill": [
+        0.28,
+        0.45,
+        0.62,
+        0.79,
+        0.95
+      ]
+    },
+    {
+      "file": "S07.json",
+      "participant": "S07",
+      "skill": [
+        0.21,
+        0.4,
+        0.58,
+        0.77,
+        0.95
+      ]
+    },
+    {
+      "file": "S08.json",
+      "participant": "S08",
+      "skill": [
+        0.46,
+        0.6,
+        0.74,
+        0.87,
+        1
+      ]
+    },
+    {
+      "file": "S09.json",
+      "participant": "S09",
+      "skill": [
+        0.33,
+        0.49,
+        0.65,
+        0.81,
+        0.97
+      ]
+    },
+    {
+      "file": "S10.json",
+      "participant": "S10",
+      "skill": [
+        0.32,
+        0.48,
+        0.64,
+        0.8,
+        0.96
+      ]
+    }
+  ]
+}
