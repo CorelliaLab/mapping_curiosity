@@ -9,6 +9,7 @@ import { loadStage, type LoadedStage } from '../stages/runtime';
 import type { StageFile } from '../stages/schema';
 import { CubeSphere } from '../world/cubesphere';
 import type { Vec3 } from '../world/vec';
+import { patchColors, visualSeedOf } from '../world/paint';
 import type { TurnKey } from '../game/rotation';
 
 /** What the participant is doing right now, for the recorder. */
@@ -47,6 +48,8 @@ export class Game {
   private pointer: { x: number; y: number } | null = null;
   private hit: Vec3 | null = null;
   private input = false;
+  /** When true, real mouse and keyboard input is ignored (the demo player is driving). */
+  locked = false;
   private last = performance.now();
   private resolveDone: (() => void) | null = null;
   private timers: number[] = [];
@@ -70,6 +73,28 @@ export class Game {
 
   get hoveredCell(): number {
     return this.view.hoveredCell;
+  }
+
+  /** True while the current stage accepts clicks and turning. */
+  get accepting(): boolean {
+    return this.input;
+  }
+
+  /** Where the pointer is, in client pixels (or null when off the canvas). */
+  get pointerPos(): { x: number; y: number } | null {
+    return this.pointer;
+  }
+
+  /** Move the pointer as if the mouse moved (used by the demo player). */
+  pointerAt(x: number, y: number): void {
+    this.pointer = { x, y };
+  }
+
+  /** Click at a client position as if the mouse was pressed there (used by the demo player). */
+  pressAt(x: number, y: number): void {
+    this.pointer = { x, y };
+    const hit = this.view.pick(x, y);
+    if (hit) this.click(this.view.world.cellAt(hit));
   }
 
   probe(): Probe {
@@ -99,7 +124,8 @@ export class Game {
     this.index = index;
     this.stage = loadStage(this.stages[index]);
     this.run = new StageRun(this.stage);
-    for (const c of this.stage.world.cells) this.view.setCellColor(c.id, this.view.palette.cell);
+    const patches = patchColors(this.stage.world, visualSeedOf(this.stage.file));
+    for (const c of this.stage.world.cells) this.view.setCellColor(c.id, patches[c.id]);
     this.rotation.releaseAll();
     this.rotation.orientation.set(...this.stage.file.start);
     this.hud.setSlots(this.run.found.map((_, slot) => this.run.motifOf(slot)));
@@ -158,29 +184,29 @@ export class Game {
   private bindInput(): void {
     const { canvas } = this;
     addEventListener('resize', () => this.view.resize());
-    canvas.addEventListener('pointermove', (e) => (this.pointer = { x: e.clientX, y: e.clientY }));
-    canvas.addEventListener('pointerleave', () => (this.pointer = null));
+    canvas.addEventListener('pointermove', (e) => !this.locked && (this.pointer = { x: e.clientX, y: e.clientY }));
+    canvas.addEventListener('pointerleave', () => !this.locked && (this.pointer = null));
     canvas.addEventListener('pointerdown', (e) => {
-      this.pointer = { x: e.clientX, y: e.clientY };
-      const hit = this.view.pick(e.clientX, e.clientY);
-      if (hit) this.click(this.view.world.cellAt(hit));
+      if (this.locked) return;
+      this.pressAt(e.clientX, e.clientY);
     });
     addEventListener('keydown', (e) => {
+      if (this.locked) return;
       if (e.code === 'Space') {
         e.preventDefault();
         if (!e.repeat) this.playClue(true);
         return;
       }
       const k = KEY_BINDINGS[e.code];
-      if (!k) return;
+      if (!k || this.locked) return;
       e.preventDefault();
       if (this.input) this.rotation.press(k);
     });
     addEventListener('keyup', (e) => {
       const k = KEY_BINDINGS[e.code];
-      if (k) this.rotation.release(k);
+      if (k && !this.locked) this.rotation.release(k);
     });
-    addEventListener('blur', () => this.rotation.releaseAll());
+    addEventListener('blur', () => !this.locked && this.rotation.releaseAll());
   }
 
   /** Hover follows the cursor and the turning sphere every frame. */

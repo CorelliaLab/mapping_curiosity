@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Vector3, Quaternion } from 'three';
 import { CubeSphere } from '../src/world/cubesphere';
-import { computeField, fragmentLength } from '../src/audio/field';
+import { computeField, effectiveReach, fragmentLength } from '../src/audio/field';
 import { MOTIFS, motifById } from '../src/audio/motifs';
 import { generateStage, facingQuaternion } from '../src/stages/generator';
 import { buildClue } from '../src/stages/clue';
@@ -24,7 +24,7 @@ describe('sound field', () => {
   });
 
   it('plays the full motif on the landmark and fades with hops', () => {
-    const field = computeField(world, [{ cell: 0, motif: 'step' }], 3);
+    const field = computeField(world, [{ cell: 0, motif: 'step' }], { reach: 3 });
     expect(field[0]).toMatchObject({ kind: 'landmark', notes: 4 });
     const hops = world.hopsFrom(0);
     for (const c of world.cells) {
@@ -41,7 +41,7 @@ describe('sound field', () => {
   });
 
   it('assigns each cell to its nearest landmark', () => {
-    const field = computeField(world, [{ cell: 0, motif: 'rise' }, { cell: 149, motif: 'fall' }], 4);
+    const field = computeField(world, [{ cell: 0, motif: 'rise' }, { cell: 149, motif: 'fall' }], { reach: 4 });
     const h0 = world.hopsFrom(0);
     const h1 = world.hopsFrom(149);
     for (const c of world.cells) {
@@ -70,16 +70,44 @@ describe('generator', () => {
     });
   }
 
-  it('starts the player facing a cell outside every key reach', () => {
+  it('starts the player facing a cell well away from every key', () => {
     for (const spec of TIERS) {
-      const s = generateStage(world, spec, spec.seeds[0], 'x');
-      const q = new Quaternion(...s.start);
-      const front = new Vector3(0, 0, 1).applyQuaternion(q.clone().invert());
-      const startCell = world.cellAt([front.x, front.y, front.z]);
-      for (const l of s.landmarks.filter((x) => x.role === 'key')) {
-        expect(world.hopsFrom(l.cell)[startCell]).toBeGreaterThan(s.field.reach);
+      for (const seed of spec.seeds) {
+        const s = generateStage(world, spec, seed, 'x');
+        const q = new Quaternion(...s.start);
+        const front = new Vector3(0, 0, 1).applyQuaternion(q.clone().invert());
+        const startCell = world.cellAt([front.x, front.y, front.z]);
+        for (const l of s.landmarks.filter((x) => x.role === 'key')) expect(world.hopsFrom(l.cell)[startCell]).toBeGreaterThanOrEqual(3);
+        expect(s.field.quiet ?? []).not.toContain(startCell);
       }
     }
+  });
+
+  it('covers the whole sphere with sound except a few quiet anchors', () => {
+    for (const spec of TIERS) {
+      for (const seed of spec.seeds) {
+        const s = generateStage(world, spec, seed, 'x');
+        const field = computeField(world, s.landmarks, s.field);
+        const quiet = s.field.quiet ?? [];
+        expect(quiet.length).toBe(spec.quiet);
+        const far = field.flatMap((f, c) => (f.kind === 'far' ? [c] : []));
+        expect(far.sort((a, b) => a - b)).toEqual([...quiet].sort((a, b) => a - b));
+        // Quiet cells sit away from landmarks and from each other.
+        for (const q of quiet) {
+          const h = world.hopsFrom(q);
+          for (const l of s.landmarks) expect(h[l.cell]).toBeGreaterThanOrEqual(2);
+          for (const r of quiet) if (r !== q) expect(h[r]).toBeGreaterThanOrEqual(3);
+        }
+      }
+    }
+  });
+
+  it('reach "all" stretches to the furthest cell, so every cell hears at least one note', () => {
+    const field = computeField(world, [{ cell: 0, motif: 'step' }], { reach: 'all' });
+    expect(field.every((f) => f.kind !== 'far' && f.notes >= 1)).toBe(true);
+    expect(effectiveReach(world, [{ cell: 0, motif: 'step' }], { reach: 'all' })).toBe(Math.max(...world.hopsFrom(0)));
+    const withQuiet = computeField(world, [{ cell: 0, motif: 'step' }], { reach: 'all', quiet: [100] });
+    expect(withQuiet[100].kind).toBe('far');
   });
 
   it('facingQuaternion turns a cell to face the camera', () => {
@@ -149,7 +177,7 @@ describe('custom motifs', () => {
     s.landmarks[0].motif = 'custom-hello';
     validateStage(s);
     expect(lookupMotif('custom-hello').notes).toEqual([60, 62, 64, 72]);
-    expect(computeField(world, s.landmarks, s.field.reach)[s.landmarks[0].cell].notes).toBe(4);
+    expect(computeField(world, s.landmarks, s.field)[s.landmarks[0].cell].notes).toBe(4);
   });
 
   it('rejects bad custom motifs', () => {

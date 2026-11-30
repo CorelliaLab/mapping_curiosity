@@ -11,12 +11,12 @@
       "role": "key"
     },
     {
-      "cell": 122,
+      "cell": 143,
       "motif": "echo",
       "role": "key"
     },
     {
-      "cell": 5,
+      "cell": 122,
       "motif": "rise",
       "role": "signpost"
     }
@@ -30,12 +30,18 @@
     "level": "literal"
   },
   "field": {
-    "reach": 4
+    "reach": "all",
+    "quiet": [
+      12,
+      29,
+      99
+    ]
   },
   "start": [
-    0.32102,
-    -0.630037,
-    -0.32102,
-    0.630037
-  ]
+    0.147456,
+    -0.154681,
+    -0.023355,
+    0.976619
+  ],
+  "visualSeed": 202
 }

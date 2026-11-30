@@ -89,3 +89,11 @@ canvas { image-rendering: pixelated; }
   background: rgba(0, 0, 0, 0.55); color: var(--ink); font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
   border-radius: 6px; pointer-events: none;
 }
+
+.demo-go { border: 0; cursor: pointer; font: inherit; color: inherit; width: 100%; }
+.demo-go .panel { padding: 18px 26px; }
+.cursor {
+  position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none;
+  image-rendering: pixelated; transition: opacity 0.2s;
+}
+body.show-cursor, body.show-cursor canvas { cursor: none; }

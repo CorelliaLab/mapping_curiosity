@@ -30,7 +30,13 @@ export interface StageFile {
   /** If true, keys only count when found in sequence order. */
   ordered: boolean;
   clue: { level: ClueLevel; notes?: number };
-  field: { reach: number };
+  /**
+   * reach: hops the sound carries, or "all" so every cell hears its nearest landmark.
+   * quiet: cells that always play the neutral far tone (dead zones, usable as anchors).
+   */
+  field: { reach: number | 'all'; quiet?: number[] };
+  /** Seed for the coloured patches painted on the sphere (defaults to a hash of the id). */
+  visualSeed?: number;
   /** Sphere orientation at stage start, as a quaternion [x, y, z, w]. */
   start: [number, number, number, number];
   /** Motifs made for this stage in the designer (ids start with "custom-"). */
@@ -70,7 +76,11 @@ export function validateStage(s: StageFile): void {
   if (keyIdx.length === 0) fail('no keys');
   if (s.sequence.length !== keyIdx.length || new Set(s.sequence).size !== s.sequence.length) fail('sequence must list each key once');
   for (const i of s.sequence) if (s.landmarks[i]?.role !== 'key') fail(`sequence entry ${i} is not a key`);
-  if (!(s.field.reach >= 0)) fail('reach must be >= 0');
+  if (s.field.reach !== 'all' && !(s.field.reach >= 0)) fail('reach must be "all" or a number >= 0');
+  for (const q of s.field.quiet ?? []) {
+    if (!Number.isInteger(q) || q < 0 || q >= cells) fail(`quiet cell ${q} is not on the sphere`);
+    if (seen.has(q)) fail(`cell ${q} is both a landmark and quiet`);
+  }
   if (s.clue.level === 'partial' && !(s.clue.notes && s.clue.notes >= 1)) fail('partial clue needs notes >= 1');
   if (s.start.length !== 4) fail('start must be a quaternion [x, y, z, w]');
   registerMotifs(s.customMotifs);

@@ -69,3 +69,14 @@ button:disabled { opacity: 0.5; cursor: default; }
 .nav { display: flex; gap: 12px; font-size: 13px; }
 .nav a { color: var(--quiet); text-decoration: none; }
 .nav a:hover { color: var(--ink); text-decoration: underline; }
+
+.small { font-size: 12px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.cohort-chart .person { fill: none; stroke: var(--quiet); stroke-width: 1.5; opacity: 0.35; }
+.cohort-chart .person:hover { opacity: 1; stroke: var(--ink); stroke-width: 2; }
+.cohort-chart .mean { fill: none; stroke: var(--gold); stroke-width: 2.5; }
+.cohort-chart .mean-dot { fill: var(--gold); stroke: var(--panel); stroke-width: 2; }
+.cohort-table th { width: auto; }
+.cohort-table tr[data-i] { cursor: pointer; }
+.cohort-table tr[data-i]:hover td, .cohort-table tr.current td { background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.cohort-table { display: block; overflow-x: auto; }
+.sw.hatch { border-color: var(--line); background: repeating-linear-gradient(45deg, var(--quiet) 0 1px, transparent 1px 4px); }

@@ -26,22 +26,22 @@
       "role": "key"
     },
     {
-      "cell": 113,
+      "cell": 31,
       "motif": "call",
       "role": "signpost"
     },
     {
-      "cell": 31,
+      "cell": 51,
       "motif": "echo",
       "role": "signpost"
     },
     {
-      "cell": 100,
+      "cell": 8,
       "motif": "drop",
       "role": "signpost"
     },
     {
-      "cell": 51,
+      "cell": 110,
       "motif": "valley",
       "role": "signpost"
     }
@@ -58,12 +58,19 @@
     "notes": 2
   },
   "field": {
-    "reach": 2
+    "reach": "all",
+    "quiet": [
+      45,
+      76,
+      126,
+      139
+    ]
   },
   "start": [
-    -0.32102,
-    0.630037,
-    -0.32102,
-    0.630037
-  ]
+    0.294074,
+    0.14934,
+    0.046577,
+    0.942894
+  ],
+  "visualSeed": 501
 }

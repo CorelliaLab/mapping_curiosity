@@ -11,8 +11,10 @@ export interface TierSpec {
   clue: ClueLevel;
   /** Notes per motif in a partial clue. */
   clueNotes?: number;
-  /** How many hops a landmark's sound reaches. */
-  reach: number;
+  /** How many hops a landmark's sound reaches; "all" covers the whole sphere. */
+  reach: number | 'all';
+  /** How many quiet cells (dead zones that play only the far tone) to scatter. */
+  quiet: number;
   ordered: boolean;
   /** Fixed motifs for the keys (optional); otherwise drawn at random. */
   keyMotifs?: string[];
@@ -21,11 +23,11 @@ export interface TierSpec {
 }
 
 export const TIERS: readonly TierSpec[] = [
-  { tier: 1, keys: 1, signposts: 0, clue: 'literal', reach: 4, ordered: false, keyMotifs: ['rise'], seeds: [101] },
-  { tier: 2, keys: 2, signposts: 1, clue: 'literal', reach: 4, ordered: false, seeds: [201, 202, 203] },
-  { tier: 3, keys: 3, signposts: 2, clue: 'revoiced', reach: 3, ordered: false, seeds: [301, 302, 303] },
-  { tier: 4, keys: 3, signposts: 3, clue: 'partial', clueNotes: 2, reach: 3, ordered: true, seeds: [401, 402, 403] },
-  { tier: 5, keys: 4, signposts: 4, clue: 'partial', clueNotes: 2, reach: 2, ordered: true, seeds: [501, 502, 503] },
+  { tier: 1, keys: 1, signposts: 0, clue: 'literal', reach: 'all', quiet: 2, ordered: false, keyMotifs: ['rise'], seeds: [101] },
+  { tier: 2, keys: 2, signposts: 1, clue: 'literal', reach: 'all', quiet: 3, ordered: false, seeds: [201, 202, 203] },
+  { tier: 3, keys: 3, signposts: 2, clue: 'revoiced', reach: 'all', quiet: 3, ordered: false, seeds: [301, 302, 303] },
+  { tier: 4, keys: 3, signposts: 3, clue: 'partial', clueNotes: 2, reach: 'all', quiet: 3, ordered: true, seeds: [401, 402, 403] },
+  { tier: 5, keys: 4, signposts: 4, clue: 'partial', clueNotes: 2, reach: 'all', quiet: 4, ordered: true, seeds: [501, 502, 503] },
 ];
 
 export const stageId = (tier: number, variant: number, variants: number): string =>

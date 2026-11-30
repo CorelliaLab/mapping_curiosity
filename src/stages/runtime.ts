@@ -23,7 +23,7 @@ export function loadStage(file: StageFile): LoadedStage {
   return {
     file,
     world,
-    field: computeField(world, file.landmarks, file.field.reach),
+    field: computeField(world, file.landmarks, file.field),
     clue: buildClue(file),
     motifs: file.landmarks.map((l) => l.motif),
     landmarkAt: new Map(file.landmarks.map((l, i) => [l.cell, i])),

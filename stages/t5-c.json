@@ -36,12 +36,12 @@
       "role": "signpost"
     },
     {
-      "cell": 130,
+      "cell": 20,
       "motif": "step",
       "role": "signpost"
     },
     {
-      "cell": 53,
+      "cell": 85,
       "motif": "sigh",
       "role": "signpost"
     }
@@ -58,12 +58,19 @@
     "notes": 2
   },
   "field": {
-    "reach": 2
+    "reach": "all",
+    "quiet": [
+      30,
+      38,
+      140,
+      143
+    ]
   },
   "start": [
-    0,
-    -0.951057,
-    0,
-    0.309017
-  ]
+    0.058189,
+    -0.883658,
+    -0.114202,
+    0.450246
+  ],
+  "visualSeed": 503
 }

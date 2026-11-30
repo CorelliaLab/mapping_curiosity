@@ -16,7 +16,8 @@ export interface MapView {
 
 /**
  * Draw a stage on the unfolded cube: the sound field as tints, keys (red,
- * numbered in clue order), signposts (blue) and the start view (dashed).
+ * numbered in clue order), signposts (blue), quiet cells (hatched) and the
+ * start view (dashed).
  * Shared by the viewer and the designer.
  */
 export function drawStageMap(
@@ -35,13 +36,28 @@ export function drawStageMap(
   const u = w / NET_W;
   g.clearRect(0, 0, w, h);
 
-  const field = computeField(world, file.landmarks, file.field.reach);
+  const field = computeField(world, file.landmarks, file.field);
+  const quiet = new Set(file.field.quiet ?? []);
   for (const c of world.cells) {
     const r = cellRect(world, c.id);
     const f = field[c.id];
     g.fillStyle =
       f.kind === 'far' ? css('--panel') : `hsla(${FIELD_HUES[f.landmark % FIELD_HUES.length]}, 55%, 55%, ${0.08 + 0.3 * f.brightness})`;
     g.fillRect(r.x * u, r.y * u, r.size * u, r.size * u);
+    if (quiet.has(c.id)) {
+      // Quiet cell (dead zone): cross-hatched.
+      g.strokeStyle = css('--quiet');
+      g.lineWidth = 1;
+      g.beginPath();
+      for (let k = 1; k < 4; k++) {
+        const t = (k / 4) * r.size * u;
+        g.moveTo(r.x * u + t, r.y * u);
+        g.lineTo(r.x * u, r.y * u + t);
+        g.moveTo(r.x * u + r.size * u, r.y * u + t);
+        g.lineTo(r.x * u + t, r.y * u + r.size * u);
+      }
+      g.stroke();
+    }
     g.strokeStyle = css('--line');
     g.lineWidth = 1;
     g.strokeRect(r.x * u, r.y * u, r.size * u, r.size * u);

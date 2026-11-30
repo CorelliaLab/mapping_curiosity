@@ -53,6 +53,8 @@ class Field:
     landmark: np.ndarray  # index into stage landmarks
     hops: np.ndarray  # hops to that landmark
     notes: np.ndarray  # notes of its motif heard
+    quiet: np.ndarray  # bool: a dead zone that plays only the far tone
+    reach: int  # effective reach in hops ("all" resolved to a number)
 
     KIND_NAMES = ("far", "fragment", "landmark")
 
@@ -68,17 +70,33 @@ def compute_field(world: CubeSphere, stage: dict) -> Field:
     return _CACHE[key]
 
 
+def effective_reach(world: CubeSphere, stage: dict) -> int:
+    """Port of effectiveReach: "all" is the furthest any non-quiet cell is from its nearest landmark."""
+    reach = stage["field"]["reach"]
+    if reach != "all":
+        return int(reach)
+    lms = stage["landmarks"]
+    if not lms:
+        return 0
+    quiet = set(stage["field"].get("quiet") or [])
+    near = world.hops[[l["cell"] for l in lms]].min(axis=0)
+    rest = [int(near[c]) for c in range(world.count) if c not in quiet]
+    return max([1, *rest]) if rest else 0
+
+
 def _compute_field(world: CubeSphere, stage: dict) -> Field:
     lms = stage["landmarks"]
-    reach = stage["field"]["reach"]
+    reach = effective_reach(world, stage)
     notes = motif_notes(stage)
     n = world.count
     kind = np.zeros(n, int)
     landmark = np.full(n, -1, int)
     hops = np.zeros(n, int)
     count = np.zeros(n, int)
+    quiet = np.zeros(n, bool)
+    quiet[list(stage["field"].get("quiet") or [])] = True
     if not lms:
-        return Field(kind, landmark, hops, count)
+        return Field(kind, landmark, hops, count, quiet, reach)
     cells = [l["cell"] for l in lms]
     for c in range(n):
         best = 0
@@ -92,8 +110,8 @@ def _compute_field(world: CubeSphere, stage: dict) -> Field:
         hops[c] = h
         if h == 0:
             kind[c], count[c] = 2, length
-        elif h > reach:
+        elif h > reach or quiet[c]:
             kind[c], count[c] = 0, 0
         else:
             kind[c], count[c] = 1, fragment_length(length, h, reach)
-    return Field(kind, landmark, hops, count)
+    return Field(kind, landmark, hops, count, quiet, reach)
