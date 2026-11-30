@@ -158,6 +158,7 @@ to show one stage. Please don't share it with people who may take part.
 
 - Idea, direction and review: **Von Simmons**.
 - Implementation (game, designer, viewer, analysis, experiments, figures, video, paper drafting, site): **Claude Opus 5.5 (Anthropic)**, working as an AI collaborator.
+- Thanks to [Joel Livsey](https://joellivsey.com/) for great conversations and for his feedback while the musical architecture was being developed.
 
 ## License
 
