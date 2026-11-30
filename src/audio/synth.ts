@@ -23,6 +23,35 @@ export interface Note {
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 
+/**
+ * Capture mode, for rendering video frame by frame: instead of sounding, every
+ * note and every cut-off is logged on the page clock, so the soundtrack can be
+ * rendered offline in exact sync with the frames (see experiments/film.mjs).
+ */
+export interface CapturedNote {
+  t: number;
+  freq: number;
+  dur: number;
+  gain: number;
+  wave: Wave;
+  cutoff: number;
+  bus: number;
+}
+export interface SoundLog {
+  notes: CapturedNote[];
+  /** [bus, time]: the bus fades out over 60 ms from this time. */
+  stops: [number, number][];
+}
+let log: SoundLog | null = null;
+let busCount = 0;
+const now = () => performance.now() / 1000;
+
+/** Log sounds instead of playing them, from now on. Returns the log. */
+export function captureSound(): SoundLog {
+  log = { notes: [], stops: [] };
+  return log;
+}
+
 export function audio(): AudioContext {
   if (!ctx) {
     ctx = new AudioContext();
@@ -36,6 +65,11 @@ export function audio(): AudioContext {
 
 /** Play one note with a short attack/release envelope so it never clicks. */
 export function playNote({ freq, at = 0, dur = 0.35, gain = 0.25, wave = 'sine', cutoff = 8000, dest }: Note): void {
+  if (log) {
+    const bus = (dest as unknown as { bus?: number } | undefined)?.bus ?? 0;
+    log.notes.push({ t: now() + at, freq, dur, gain, wave, cutoff, bus });
+    return;
+  }
   const ac = audio();
   const t0 = ac.currentTime + at;
   const osc = ac.createOscillator();
@@ -66,6 +100,11 @@ export interface Phrase {
 }
 
 export function phrase(): Phrase {
+  if (log) {
+    const bus = ++busCount;
+    const l = log;
+    return { dest: { bus } as unknown as AudioNode, stop: () => l.stops.push([bus, now()]) };
+  }
   const ac = audio();
   const g = ac.createGain();
   g.connect(master!);

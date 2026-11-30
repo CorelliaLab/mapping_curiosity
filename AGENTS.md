@@ -13,6 +13,7 @@ We want to **watch people learn a space from nothing**. A sphere of 150 cells ca
 | Path | What | Notes |
 | --- | --- | --- |
 | `index.html`, `src/play/` | The participant game; `?demo` makes it play itself with a visible cursor | Vite + TypeScript + Three.js |
+| `film.html`, `src/film/` | Scripted scenes for the project video, rendered by `experiments/film.mjs`; not part of the study | |
 | `src/world/` | Cube-sphere cells, neighbours, distances, coloured patches | No browser code |
 | `src/audio/` | Synth, motif library, the sound field (`field.ts`) | `computeField` is the core rule |
 | `src/stages/`, `stages/` | Stage schema, tier table (`tiers.ts`), seeded generator, the stage pool as JSON | `npm run stages` regenerates the pool |
@@ -63,7 +64,7 @@ We want to **watch people learn a space from nothing**. A sphere of 150 cells ca
 ## Suggested first tasks for an agent
 
 - Regenerate everything: `python3 experiments/analyze.py && python3 experiments/plot.py`, and check the numbers in the paper match `experiments/results/*.json`.
-- Seed the demo auto-player (`src/play/demo.ts` uses `Math.random`) so the sample dataset and video are reproducible.
+- Seed the demo auto-player (`src/play/demo.ts` uses `Math.random`) so the sample dataset is reproducible (the video's scenes already seed it).
 - Add a "fragment confusion" option to the map model: a 2-note fragment might be heard as 1 or 3.
 - Script a quiet-cell analysis for open question 2 and run it on the sample data.
 - Add a tier-2 repeat at the end of the session behind a URL flag, for open question 3.
