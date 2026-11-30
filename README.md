@@ -68,9 +68,12 @@ The sphere is also painted in coloured patches, chosen from the stage's
 `visualSeed` and unrelated to the sound, so participants can tell one side from
 another without the colours giving keys away.
 
-Clue levels: `literal` (key motifs as they sound on the sphere), `revoiced` (same
-notes, neutral instrument), `partial` (only the first notes of each motif, in the
-neutral instrument).
+The clue at the start of each stage is exactly what to find: every key's
+motif, in full, as it sounds on the sphere, in clue order. All tiers use this
+`literal` clue. Difficulty grows with more keys, more signposts (motifs that
+are not in the clue) and, from tier 4, a required order. The designer still
+offers two harder clue levels for experiments: `revoiced` (same notes, neutral
+instrument) and `partial` (only the first notes of each motif).
 
 ## Data
 

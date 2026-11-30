@@ -43,8 +43,7 @@
   ],
   "ordered": true,
   "clue": {
-    "level": "partial",
-    "notes": 2
+    "level": "literal"
   },
   "field": {
     "reach": "all",
