@@ -51,6 +51,7 @@ Pushing to `main` deploys to GitHub Pages.
 | `src/designer/` | Stage designer (`designer.html`): place landmarks, compose motifs, set rules, playtest, export. |
 | `src/hud/` | Pixel-art key slots, clue replay button, progress dots. |
 | `src/play/` | The participant page. |
+| `src/film/` | Scripted scenes for the project video (`film.html`, not part of the study), rendered by `experiments/film.mjs`. |
 | `tests/` | Vitest unit tests. |
 | `analysis/` | Python: metrics, choice-model fits (random walk → sound map), figures. See `analysis/README.md`. |
 | `public/sample/` | Ten simulated sessions recorded by the game's auto-player (not real people). |

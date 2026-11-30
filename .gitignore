@@ -8,7 +8,7 @@ __pycache__/
 .pytest_cache/
 report/
 simulated/
-experiments/results/rec/
+experiments/results/film/
 paper/*.aux
 paper/*.bbl
 paper/*.blg

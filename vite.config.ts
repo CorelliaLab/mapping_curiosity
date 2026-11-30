@@ -14,6 +14,7 @@ export default defineConfig({
         play: 'index.html',
         viewer: 'viewer.html',
         designer: 'designer.html',
+        film: 'film.html',
       },
     },
   },

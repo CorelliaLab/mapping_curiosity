@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Mapping Curiosity film</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/play/play.css" />
+    <link rel="stylesheet" href="./src/film/film.css" />
+  </head>
+  <body class="show-cursor">
+    <!-- Scripted scenes for the project video (experiments/film.mjs). Not part of the study. -->
+    <canvas id="stage"></canvas>
+    <canvas id="marks" class="marks"></canvas>
+    <div id="hud-root"></div>
+    <div id="film"></div>
+    <svg id="cursor" class="cursor" width="22" height="30" viewBox="0 0 11 15" shape-rendering="crispEdges" aria-hidden="true">
+      <path fill="#11131e" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-4v1h1v2h1v2h-2v-1h-1v-2h-1v-1h-1v1h-1v1h-1z" />
+      <path fill="#f4f1e8" d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-3v1h1v2h1v1h-1v-1h-1v-2h-1v-1h-2v1h-1z" />
+    </svg>
+    <script type="module" src="./src/film/main.ts"></script>
+  </body>
+</html>
