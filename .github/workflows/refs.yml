@@ -1,0 +1,24 @@
+name: Check references
+
+on:
+  push:
+    paths: ["paper/**", ".github/workflows/refs.yml"]
+  pull_request:
+    paths: ["paper/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Offline checks (deterministic)
+        run: python3 paper/tools/check_refs.py
+      - name: Resolve DOIs and URLs
+        run: python3 paper/tools/check_refs.py --online

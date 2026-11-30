@@ -1,13 +1,17 @@
 # Mapping Curiosity
 
-A browser game for studying how people learn a spatial map from sound alone.
-Participants turn a sphere, click cells to hear them, and search for the "keys"
-named by a short jingle. Every movement is recorded so learning can be measured
-across stages.
+**A sphere heard only by ear that lets us watch people learn a space.**
 
-Design doc: see the project thread. The original prototype lives at
-[vs65497/vs65497.github.io](https://github.com/vs65497/vs65497.github.io) and is
-kept only as a reference.
+Participants turn a sphere and click its cells to hear them. Every cell plays a fragment of its nearest landmark's melody, so the surface is a sound topology; a jingle names the "keys" to find. Every turn and click is recorded, and choice models from a random walk to a cognitive map are fitted to each click to watch a strategy form.
+
+This repository is a **perspective**, not a finished result: a working game, a stage designer, a session viewer, an analysis pipeline, a sample dataset and a short paper about why it's interesting. It's laid out so you can hand it to an AI coding agent and keep building. Start with [`AGENTS.md`](AGENTS.md).
+
+- **Participant link:** https://corellialab.github.io/mapping_curiosity/ (please don't send participants anywhere else)
+- **Project page:** https://corellialab.github.io/mapping_curiosity/perspective/
+- **Paper:** [`paper/mapping_curiosity-perspective.pdf`](paper/mapping_curiosity-perspective.pdf) (LaTeX source in `paper/`)
+- **Video:** [`media/mapping_curiosity.mp4`](media/mapping_curiosity.mp4), with section GIFs in `media/gifs/`
+
+The original prototype lives at [vs65497/vs65497.github.io](https://github.com/vs65497/vs65497.github.io) and is kept only as a reference.
 
 ## Running it
 
@@ -49,6 +53,13 @@ Pushing to `main` deploys to GitHub Pages.
 | `src/play/` | The participant page. |
 | `tests/` | Vitest unit tests. |
 | `analysis/` | Python: metrics, choice-model fits (random walk → sound map), figures. See `analysis/README.md`. |
+| `public/sample/` | Ten simulated sessions recorded by the game's auto-player (not real people). |
+| `experiments/` | Scripts behind every number and figure in the paper, the screenshots and the video. |
+| `paper/` | The perspective paper, `refs.bib` and a deterministic reference checker. |
+| `site/` | The project page, deployed at `/perspective/`. |
+| `media/` | Video, poster frame and section GIFs. |
+| `AGENTS.md` | Brief for AI agents (and humans): rules, house rules, open questions, first tasks. |
+| `HOW_TO_REVIEW.md` | Optional guide for reviewing the repo. |
 
 ## How a stage sounds
 
@@ -142,3 +153,12 @@ The game can play itself with a visible cursor, which is handy for talks and
 screen recordings: [mapping_curiosity/?demo](https://corellialab.github.io/mapping_curiosity/?demo).
 Add `&loop` to restart at the end, `&speed=1.5` to go faster, or `&stage=t3-a`
 to show one stage. Please don't share it with people who may take part.
+
+## Credits
+
+- Idea, direction and review: **Von Simmons**.
+- Implementation (game, designer, viewer, analysis, experiments, figures, video, paper drafting, site): **Claude Opus 5.5 (Anthropic)**, working as an AI collaborator.
+
+## License
+
+Code: MIT (`LICENSE`). Paper, docs, figures and media: CC BY 4.0 (`LICENSE-DOCS.md`).

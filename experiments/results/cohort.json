@@ -1,0 +1,80 @@
+{
+ "participants": 10,
+ "tiers": [
+  {
+   "tier": 1,
+   "efficiency_mean": 0.099,
+   "efficiency_min": 0.069,
+   "efficiency_max": 0.203,
+   "clicks_median": 33.5,
+   "duration_median_s": 81.6,
+   "best_model": {
+    "random": 0,
+    "local": 0,
+    "explore": 9,
+    "gradient": 1,
+    "map": 0
+   }
+  },
+  {
+   "tier": 2,
+   "efficiency_mean": 0.156,
+   "efficiency_min": 0.11,
+   "efficiency_max": 0.314,
+   "clicks_median": 40.0,
+   "duration_median_s": 102.6,
+   "best_model": {
+    "random": 0,
+    "local": 0,
+    "explore": 1,
+    "gradient": 8,
+    "map": 1
+   }
+  },
+  {
+   "tier": 3,
+   "efficiency_mean": 0.178,
+   "efficiency_min": 0.156,
+   "efficiency_max": 0.221,
+   "clicks_median": 39.0,
+   "duration_median_s": 92.7,
+   "best_model": {
+    "random": 0,
+    "local": 0,
+    "explore": 3,
+    "gradient": 7,
+    "map": 0
+   }
+  },
+  {
+   "tier": 4,
+   "efficiency_mean": 0.21,
+   "efficiency_min": 0.149,
+   "efficiency_max": 0.253,
+   "clicks_median": 40.5,
+   "duration_median_s": 89.4,
+   "best_model": {
+    "random": 0,
+    "local": 0,
+    "explore": 2,
+    "gradient": 8,
+    "map": 0
+   }
+  },
+  {
+   "tier": 5,
+   "efficiency_mean": 0.307,
+   "efficiency_min": 0.202,
+   "efficiency_max": 0.4,
+   "clicks_median": 34.5,
+   "duration_median_s": 73.7,
+   "best_model": {
+    "random": 0,
+    "local": 0,
+    "explore": 0,
+    "gradient": 10,
+    "map": 0
+   }
+  }
+ ]
+}
