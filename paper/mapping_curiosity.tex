@@ -1,0 +1,258 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor={rgb:red,0.18;green,0.44;blue,0.69}]{hyperref}
+
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.3em}
+\setlength{\parskip}{3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[L]{\footnotesize Perspective, November 30, 2026. Project page: \url{https://corellialab.github.io/mapping_curiosity/perspective/}\\ Code: \url{https://github.com/CorelliaLab/mapping_curiosity}}}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO(author): #1]}}
+
+\title{\vspace{-0.4in}\textbf{Mapping Curiosity: A Sphere Heard Only by Ear That Lets Us Watch People Learn a Space}}
+\author{%
+  Von Simmons\thanks{Independent researcher. Contact: open an issue at \url{https://github.com/CorelliaLab/mapping_curiosity/issues}.}
+  \qquad
+  Claude Opus 5.5\thanks{Anthropic. AI collaborator: implementation (game, stage designer, recorder and viewer, analysis models, experiments, figures, video, drafting, site).}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{first}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_teaser.png}
+  \caption{Left: the game, playing itself in demo mode on a three-key stage. The player turns the sphere with W, A, S and D and clicks cells to hear them; coloured patches help with orientation and say nothing about the sound. The top bar shows one key found (pink icon) and two to go. Right: the researcher's view of a recorded stage on the unfolded sphere. Cells are tinted by the landmark whose melody they carry, keys are red and numbered in clue order, signposts are blue, quiet cells are hatched, and the line is the player's path of clicks.}
+  \label{fig:teaser}
+\end{figure}
+
+\begin{abstract}
+\noindent
+Infants do not just learn how to move; they learn how to explore, gathering information through action and using it to decide what to do next. We ask what that process looks like in adults when a space can only be known by ear. Mapping Curiosity is a browser game: a sphere of 150 cells, each of which plays a fragment of the melody of its nearest landmark when clicked. A short jingle names the landmarks to find, and nothing else is explained beyond the keys that turn the sphere. Because every cell carries sound, the surface forms a continuous \emph{sound topology} with a few silent cells as anchors, and a player who learns it can climb toward a key instead of searching blindly. The game records every turn and click 30 times a second and compares each search with the shortest path. We fit a ladder of five choice models, from a random walk to a cognitive map, to every click, so that a change in strategy can be read from behavior. In simulation the fits recover the strategy that generated the clicks in 90\% of stages, and a simulated cohort shows the intended shift from exploring to following sound. This is a perspective, not a result: we release the game, a stage designer, a session viewer, the analysis pipeline and a sample dataset, so that anyone can run the first real study.
+\end{abstract}
+
+\noindent\textbf{Keywords:} spatial learning, cognitive maps, exploration, curiosity, auditory navigation, choice models, curious manipulation
+
+\section{Introduction}
+
+Most spatial-learning tasks hand people a head start: a view of the room, a map, or a lifetime of knowing how streets and buildings work. We wanted the opposite, a space with no priors, where everything a learner knows about where things are, they found out by acting. Watching that learning happen, from not knowing what the task is to solving it fluently, is the point of the project.
+
+The idea began as a Rubik's cube that participants would explore to find hidden keys, with eye tracking to follow their attention. That proved too hard to build, so the cube became a sphere. The sphere was chosen on purpose: we expected people to store what they learn spatially, as places on a surface. Musical tones hid the memory task itself, because visual cues, as in card-matching games, would make the task obvious and leave nothing to watch. The design then grew from single notes on the keys to jingles, and to cells around each key that change slightly to point the way, so that players come to tie small motifs to directions. A musician collaborator was asked to imagine a park with valleys, forests and rivers, give each landmark an acoustic label, and fill the space between with sound that reveals the slope around each one.
+
+A browser prototype was published in May 2024~\cite{simmons_prototype} and then shelved. It worked in parts, but the design kept expanding and the code accumulated debt, and levels could only be made through an awkward panel. \todo{add any further origin details: where the idea started, who else was involved.} One of the main inspirations was a video\footnote{\url{https://www.youtube.com/watch?v=1MIyjUo-zF0} \todo{title and creator of the video}; inspiration, not part of this work.} and, behind it, developmental work on how infants learn to move by learning to explore~\cite{adolph2008learning,gibson1988exploratory}. In November 2026 the project was rebuilt from scratch in two days of conversation between the human author and an AI collaborator. What changed was not the idea but the cost of trying it.
+
+We present the work as a \emph{perspective}: a direction worth exploring, with enough working material that someone can run a study tomorrow. We offer these artifacts:
+\begin{itemize}
+  \item \textbf{A game} with a sound field that covers the whole sphere, five tiers of stages and a fixed tutorial, and minimal instruction (Sec.~\ref{sec:game}).
+  \item \textbf{A recorder and session viewer}: a 30~Hz log of every turn and click, a replay on the unfolded sphere, and per-stage metrics (Sec.~\ref{sec:measure}).
+  \item \textbf{A ladder of choice models} fitted to every click, with a recovery check, to read a learner's strategy from behavior (Sec.~\ref{sec:models}).
+  \item \textbf{A stage designer} and a \textbf{self-playing demo} with a visible cursor, for building levels and showing the game (Sec.~\ref{sec:tools}).
+  \item \textbf{A sample dataset} of ten simulated sessions recorded by the real game, so the whole pipeline can be tried before any participant (Sec.~\ref{sec:emerged}).
+\end{itemize}
+
+\section{Related work to spark ideas}
+
+Here are some related works that might spark your imagination. We do not survey the field.
+
+\textbf{Maps in the head.} Tolman argued from rats running mazes that animals learn a map of their world, not just a chain of turns~\cite{tolman1948cognitive}. Place cells~\cite{okeefe1971hippocampus} and grid cells~\cite{hafting2005grid} gave that map a neural address, and Behrens et al.\ suggest the same machinery organizes non-spatial knowledge too~\cite{behrens2018cognitive}. Our sphere is a space with no landmarks except the ones a player hears, so whatever map forms has to be built from sound.
+
+\textbf{Learning to explore.} Gibson described exploration as the way infants find out what the world affords~\cite{gibson1988exploratory}. Adolph's studies of crawling and walking show infants learning not fixed solutions but how to gather information for each new situation~\cite{adolph2008learning}. We borrow the question, not the method: what does learning to explore look like in an adult facing a strange space?
+
+\textbf{Search as choice.} Wu et al.\ had people search grids for rewards that were correlated in space and found that people generalize from what they have seen to guide where they look next~\cite{wu2018generalization}; our map model is a simple cousin of that idea. Hills et al.\ connect search in physical space with search in memory and in groups~\cite{hills2015exploration}. Softmax choice models of exploration~\cite{daw2006cortical} and BIC model comparison~\cite{schwarz1978estimating} are our tools.
+
+\textbf{Curiosity as information seeking.} Gottlieb et al.\ frame curiosity as active sampling to reduce uncertainty~\cite{gottlieb2013information}. Oudeyer et al.\ built robots driven by learning progress~\cite{oudeyer2007intrinsic}, and Pathak et al.\ gave reinforcement-learning agents a curiosity bonus from prediction error~\cite{pathak2017curiosity}. A sound-only sphere is a small, fully logged arena where human versions of these drives can be measured.
+
+\textbf{Curious manipulation.} Lederman and Klatzky showed that people explore objects by touch with a small set of stereotyped hand movements, each suited to one property~\cite{lederman1987hand}. Interactive perception treats action as a way to perceive, as when a robot pushes an object to learn its shape or joints~\cite{bohg2017interactive}. Turning a sphere and probing it cell by cell is a toy version of that loop.
+
+\section{The game: a sphere heard as a sound topology}
+\label{sec:game}
+
+The world is a cube-sphere: a cube whose six faces are divided into $5\times5$ cells and projected onto a sphere, 150 cells in all. Players turn it with W, A, S and D, the only controls the game explains, and click a cell to hear it. The surface is painted in about nine coloured patches drawn from a seed for each stage. They are unrelated to the sound, so they help a player tell one side from another without giving keys away.
+
+\textbf{Landmarks and motifs.} Each stage places a few landmarks, each with a motif of 2 to 4 notes in its own timbre. \emph{Keys} are the landmarks to find; \emph{signposts} are landmarks that are not in the clue. Every cell belongs to its nearest landmark, measured in hops across cell edges, with ties broken by great-circle distance. A cell $h$ hops from a landmark whose motif has $L$ notes plays its first
+\begin{equation}
+  n(h) = \begin{cases}
+    L & h = 0\\
+    \max\!\bigl(1,\ \operatorname{round}\bigl(L\,(1 - h/(R+1))\bigr)\bigr) & 0 < h \le R\\
+    0 & h > R
+  \end{cases}
+  \label{eq:fragment}
+\end{equation}
+notes, more quietly and with a duller filter the farther away it is (code: \texttt{fragmentLength} and \texttt{computeField} in \texttt{src/audio/field.ts}). A cell that plays no notes gives a soft low tone with no direction. In every stage we use, the reach $R$ is set to cover the whole sphere: $R$ is the largest hop distance from any cell to its nearest landmark, between 4 and 13 hops for the five stages used in Sec.~\ref{sec:emerged}. So every cell plays at least one note of something.
+
+\textbf{Quiet cells.} The exceptions are 2 to 4 \emph{quiet} cells per stage that play only the low tone. They are placed at least two hops from any landmark and three from each other, preferring the outskirts between territories. They are rare on purpose, so that a player can use them as anchors.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_field.png}
+  \caption{Left: the sound topology of one tier-3 stage on the unfolded sphere. Each landmark's territory has its own tint, darker where more notes are heard; keys are red and numbered in clue order, signposts blue, quiet cells hatched. Right: Eq.~\ref{eq:fragment} for motifs of 2, 3 and 4 notes with an example reach of 6.}
+  \label{fig:field}
+\end{figure}
+
+\textbf{The clue and the stages.} At the start of a stage a clue plays the keys' own motifs, in full and in order; a speaker button replays it. A row of pixel-art slots shows how many keys there are and fills as each is found. Five tiers make up a session. Tier 1 is a shared tutorial with one key. Tier 2 adds a second key and a signpost, tier 3 has three keys and two signposts, tier 4 requires the three keys in clue order with three signposts, and tier 5 has four ordered keys and four signposts. Tiers 2 to 5 have three variants each, generated from seeds, and each participant is assigned one variant per tier from a hash of their ID.
+
+\section{What we measure}
+\label{sec:measure}
+
+The recorder samples 30 times a second: the sphere's orientation, the cursor, the point on the sphere under it, and the cell. It also logs events: stage start and end, clue plays, and every click with what it did. Each session is one JSON file that includes the stage files it used. Metrics are computed afterwards, so they can be redefined without new data.
+
+The headline measure is \emph{path efficiency}: the shortest great-circle route from the start view through every key, in order if the stage requires it, divided by the distance the attention point actually traveled. A value of 1 is a perfect search. We also report time, clicks, misses, revisits, clue replays, and the share of moves that went toward an unfound key. The viewer draws each stage on the unfolded cube and replays the path at 1, 4 or 16 times speed (Fig.~\ref{fig:teaser}, right).
+
+\section{Reading strategy from clicks}
+\label{sec:models}
+
+Efficiency says how well someone searched but not how. To ask how, we treat each click as a choice among all 150 cells and fit a ladder of nested softmax models,
+\begin{equation}
+  P(c \mid \text{state}) \propto \exp\bigl(-w_d\, d(c_{\text{prev}}, c) + w_n\, \mathrm{novel}(c) + w_p\, \mathrm{progress}(c) + w_b\, \mathrm{belief}(c)\bigr),
+  \label{eq:choice}
+\end{equation}
+where $d$ is the great-circle angle from the last click. Each model adds one idea: \emph{random} uses no features, \emph{local} only $d$, \emph{explore} adds $\mathrm{novel}$ (1 for cells not yet clicked), \emph{gradient} adds $\mathrm{progress}$, and \emph{map} adds $\mathrm{belief}$. Each is fitted by maximum likelihood for every participant and stage and compared by BIC~\cite{schwarz1978estimating} (code: \texttt{stage\_features}, \texttt{fit} in \texttt{analysis/mapping\_curiosity/models.py}).
+
+\subsection{How the gradient and map features work}
+\label{sec:features}
+
+In plain terms: the \emph{gradient} player hears part of a key's melody and steps to whichever cell is fewer hops from that key, the way you walk uphill toward a sound. The \emph{map} player remembers every sound heard so far and asks, for each cell, whether a key could be there given all of it.
+
+\paragraph{Targets.} The keys worth heading for are the unfound keys, or only the next one in an ordered stage, since the slots show which comes next. Call this set $K$.
+
+\paragraph{Progress.} If the last click $o$ played a fragment of a key $k \in K$, then $\mathrm{progress}(c) = h_k(o) - h_k(c)$, the hops gained toward $k$ by moving to $c$; otherwise it is 0 everywhere.
+
+\paragraph{Belief.} Every observation rules cells out. A fragment at $o$ rules out $o$ itself (it is not a landmark). A quiet cell rules out only itself. A far tone outside the reach rules out every cell within $R$ hops of $o$. For each $k \in K$ heard at cells $O_k$, each with the hop count its fragment length implies, the cells still consistent with all of them are
+\begin{equation}
+  S_k = \{\, c \text{ not ruled out} : h(o, c) = h_o \ \text{for all } o \in O_k \,\},
+\end{equation}
+and
+\begin{equation}
+  \mathrm{belief}(c) = \log\Bigl(\varepsilon + \sum_{k \in K} \frac{\mathbf{1}[c \in S_k]}{|S_k|}\Bigr) - \log \varepsilon, \qquad \varepsilon = 0.01 .
+\end{equation}
+This is a hard-constraint version of the Bayesian map a learner might build. It treats each fragment as telling the exact hop count, which is generous: a real listener may confuse a 2-note fragment with a 3-note one.
+
+\paragraph{Where the errors come from.} Two models are hard to tell apart when their predictions agree. Early in a stage, before any key has been heard twice, $S_k$ is large and belief is flat, so a map player looks like a gradient player. We therefore expect \emph{map} to be under-detected, and the recovery check below confirms it.
+
+\section{What emerged}
+\label{sec:emerged}
+
+\textbf{The models can be told apart.} We simulated 8 players for each model with fixed weights, each playing the five stages used in Fig.~\ref{fig:field}, fitted all five models to every stage, and counted the winners (Fig.~\ref{fig:recovery}). The true model won in 180 of 200 stages (90\%). The main confusion was the one predicted above: a map player was labelled gradient in 10 of 40 stages. Weaker strategies were almost never mistaken for stronger ones.
+
+\begin{figure}[t]
+  \centering
+  \begin{minipage}[c]{0.46\linewidth}
+    \includegraphics[width=\linewidth]{figures/fig_recovery.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.5\linewidth}
+    \caption{Model recovery. Each row is a simulated strategy (8 players $\times$ 5 stages); each column counts the stages where that model had the lowest BIC. The diagonal holds 180 of 200 stages. Map players are sometimes labelled gradient, because the two predict the same clicks until a key has been heard from several places.}
+    \label{fig:recovery}
+  \end{minipage}
+\end{figure}
+
+\textbf{A simulated cohort.} To test the whole chain, recorder included, we let the game's demo auto-player stand in for ten participants. It plays the built site in a headless browser, turns the sphere with the same keys and moves a cursor before each click. Its \emph{skill} is the chance of following a sound it hears instead of roaming. For each simulated person, skill rises across the five stages, starting between 0.16 and 0.46 and ending between 0.58 and 1.0. These are recordings of a program, not of people. Mean path efficiency rose from 0.10 at tier 1 to 0.31 at tier 5 (Fig.~\ref{fig:cohort}). Fitted to the clicks alone, \emph{explore} won for 9 of 10 at tier 1 and \emph{gradient} for all 10 at tier 5. The analysis read back the learning we built in, which is the check we needed before trusting it with real data.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_cohort.png}
+  \caption{The sample cohort: ten sessions recorded from the game's auto-player, whose skill rises from stage to stage. Left: path efficiency by tier (dot: mean; line: lowest to highest). Right: the best-fitting model for each simulated participant at each tier.}
+  \label{fig:cohort}
+\end{figure}
+
+\section{Lessons from building it}
+\label{sec:lessons}
+
+The failures were as useful as what worked, and we record them for the next person.
+\begin{itemize}
+  \item \textbf{Level design was the bottleneck.} The first prototype stalled partly because stages could only be made by hand in an awkward panel, and the musician collaborator could not see what the sound would do. A designer that shows the field live, warns about ambiguous layouts, and playtests in one click came before any experiment.
+  \item \textbf{A silent sphere teaches nothing.} With a limited reach, most of the sphere played the same far tone, and there was no slope to learn. Making every cell sound and keeping only a few quiet cells turned the surface into a topology.
+  \item \textbf{Indirect clues were too hard.} The plan was to make later clues point toward the keys indirectly, with re-voiced or truncated motifs. Watching the demo convinced us that this was too much for a first study; every tier now plays the keys' own motifs, and difficulty comes from more keys, more signposts and a required order. The designer still offers the harder clues.
+  \item \textbf{Two implementations must agree exactly.} The game is TypeScript and the analysis Python, and they disagreed on cells exactly halfway between two landmarks. A fixed tie tolerance and shared test fixtures fixed it.
+  \item \textbf{Simulated players get stuck.} A gradient player that chased any unfound key looped forever in ordered stages; it has to chase only the next one. The demo player looked aimless until it remembered where it had heard each key and headed away from landmarks it did not want.
+\end{itemize}
+
+\section{The tools around the game}
+\label{sec:tools}
+
+\textbf{Stage designer.} Researchers place keys and signposts on the sphere or the map, compose motifs by note name, set the rules, mark quiet cells, and see the sound field and warnings (touching landmarks, a start too close to a key, ambiguous partial clues) as they go. Stages are JSON files; a file named for a tier variant joins the pool automatically.
+
+\textbf{Demo mode.} A separate link makes the game play itself with a visible pixel cursor, for talks and screen recordings. It is kept out of the participant page so that a participant does not stumble on it. The project video is cut from it, with the game's own sound.
+
+\textbf{Sample data and viewer.} The viewer loads the sample cohort with one click, shows a cohort chart and table, and replays any session. The same files run through the Python report, which writes metric tables, model fits and figures.
+
+\section{A runnable starting point}
+
+Everything runs as a static website with no server: participants open a link, play for about ten minutes, and the page downloads their session file at the end and keeps a copy in the browser. That is enough for lab pilots and costs nothing to host. The main risks are practical: headphones and volume vary, browsers block sound until the first click, and online participants would need an upload server, which we sketch in the repository but have not built.
+
+\section{Limitations and open questions}
+
+Nothing here has been tested on people. The models and the cohort are simulated, and the simulated learner's skill rises by design, so Fig.~\ref{fig:cohort} checks the pipeline rather than showing learning. Tiers grow harder as the session goes on, so practice and difficulty are confounded. Path efficiency counts the attention point's travel, including turning the sphere to look around, so it is a blunt measure; the click models carry more of the story. The tier table is a first guess. We number the open questions so they can be cited and claimed:
+\begin{enumerate}
+  \item \textbf{Do people learn the topology?} Run pilots and see whether efficiency rises and strategies climb the ladder.
+  \item \textbf{Do quiet cells work as anchors?} Compare searches that pass through them with those that do not.
+  \item \textbf{Separate practice from difficulty}, for example by repeating a tier-2 variant at the end of the session.
+  \item \textbf{Do strategies switch or blend?} A hidden-state model over the ladder could tell an abrupt insight from gradual tuning.
+  \item \textbf{Harder clues as a condition.} Re-voiced and partial clues, now that the literal clue sets the baseline.
+  \item \textbf{Better sounds.} Work with a musician on motifs that are easy to tell apart and remember.
+  \item \textbf{Attention, not just clicks.} Add eye tracking, as first planned, to see where people listen before they click.
+  \item \textbf{Curious manipulation.} Fit the same ladder to a robot probing an object's surface and compare it with people.
+  \item \textbf{Online collection.} A small server so sessions upload as they are recorded, with consent and retention settled first.
+\end{enumerate}
+
+\section{Conclusion}
+
+A sphere that can only be heard turns spatial learning into a sequence of choices that can be logged, replayed and modelled. We built the game, the tools to design and watch it, and an analysis that can tell a random walker from a map-maker in simulation. The next step is the one only people can provide: playing it. We expect this perspective to be revised once they have.
+
+\section*{Note on AI collaboration}
+
+The idea, its motivation, the research goals and all design decisions and direction are the human author's, including the decisions to cover the sphere in sound and to make every clue literal after watching the demo. Claude Opus 5.5 (Anthropic) implemented the game, the designer, the recorder and viewer, the analysis models and simulator, the experiments and figures, the video and the site, and drafted this text, under the human author's direction, over two days of conversation. We list the AI as a collaborator because that is an accurate description of how the work was done, and because cheap prototyping changes which shelved ideas are worth sharing.
+
+\section*{Acknowledgments}
+\todo{acknowledgments, including the musician collaborator if they wish to be named.} The format of this perspective follows Slugbot~\cite{simmons2026slugbot}.
+
+\bibliographystyle{unsrtnat}
+\small
+\bibliography{refs}
+\normalsize
+
+\appendix
+\section{Default parameters}
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabularx}{\linewidth}{@{}l l X@{}}
+    \toprule
+    Parameter & Default & Meaning\\
+    \midrule
+    Grid & $6 \times 5 \times 5$ & Cube-sphere faces and cells per face (150 cells) \\
+    Keys per tier & 1, 2, 3, 3, 4 & Tiers 1 to 5 \\
+    Signposts per tier & 0, 1, 2, 3, 4 & Landmarks not named in the clue \\
+    Ordered & tiers 4, 5 & Keys must be found in clue order \\
+    Reach & all & Every non-quiet cell hears its nearest landmark \\
+    Quiet cells per tier & 2, 3, 3, 3, 4 & At least 2 hops from landmarks, 3 apart \\
+    Landmark spacing & $\ge 4$ hops & When placing landmarks from a seed \\
+    Clue & literal & Key motifs in full, in clue order \\
+    Sample rate & 30 Hz & Recorder (sample dataset stored at 10 Hz) \\
+    Belief floor $\varepsilon$ & 0.01 & Map model \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Using the repository with an AI agent}
+
+The repository (\url{https://github.com/CorelliaLab/mapping_curiosity}) contains the game, the designer and viewer, the Python analysis, the experiments behind every figure and number here, and \texttt{AGENTS.md}. That file states the rules, house conventions (the game and the analysis must agree; figures come from scripts; every citation must pass a deterministic checker) and the open questions above, with suggested first tasks. Pointing a coding agent at the repository and asking it to read \texttt{AGENTS.md} first is the intended way in.
+
+\end{document}

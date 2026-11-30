@@ -1,0 +1,75 @@
+{
+ "models": [
+  "random",
+  "local",
+  "explore",
+  "gradient",
+  "map"
+ ],
+ "true_weights": {
+  "random": [],
+  "local": [
+   5
+  ],
+  "explore": [
+   4,
+   1
+  ],
+  "gradient": [
+   4,
+   1,
+   3
+  ],
+  "map": [
+   3,
+   1,
+   1,
+   3
+  ]
+ },
+ "participants_per_model": 8,
+ "stages": [
+  "t1",
+  "t2-a",
+  "t3-a",
+  "t4-a",
+  "t5-a"
+ ],
+ "counts": [
+  [
+   39,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   0,
+   36,
+   2,
+   0,
+   2
+  ],
+  [
+   0,
+   2,
+   37,
+   1,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   38,
+   2
+  ],
+  [
+   0,
+   0,
+   0,
+   10,
+   30
+  ]
+ ]
+}

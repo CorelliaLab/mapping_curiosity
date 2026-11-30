@@ -8,3 +8,9 @@ __pycache__/
 .pytest_cache/
 report/
 simulated/
+experiments/results/rec/
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/mapping_curiosity.pdf

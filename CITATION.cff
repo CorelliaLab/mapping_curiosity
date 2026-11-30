@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If this project sparks something for you, please cite it."
+title: "Mapping Curiosity: a sphere heard only by ear that lets us watch people learn a space"
+type: software
+license: MIT
+repository-code: "https://github.com/CorelliaLab/mapping_curiosity"
+url: "https://corellialab.github.io/mapping_curiosity/perspective/"
+date-released: 2026-11-30
+authors:
+  - family-names: "Simmons"
+    given-names: "Von"
+    affiliation: "Independent researcher"
+  - name: "Claude Opus 5.5 (Anthropic), AI collaborator: implementation"

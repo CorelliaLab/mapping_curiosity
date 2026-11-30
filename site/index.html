@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapping Curiosity: A Sphere Heard Only by Ear</title>
+<meta name="description" content="A perspective on watching people learn a space by sound: a browser game on a sphere of melodies, a recorder and viewer, choice models from random walk to cognitive map, and a sample dataset.">
+<meta property="og:title" content="Mapping Curiosity: A Sphere Heard Only by Ear That Lets Us Watch People Learn a Space">
+<meta property="og:image" content="figures/fig_teaser.png">
+<style>
+  :root{
+    --bg:#f7f4ee; --card:#fffdf9; --ink:#2b2d35; --muted:#6b6e78; --line:#e4ded2;
+    --blue:#2f6fb0; --blue-soft:#e4edf6; --gold:#c99a1e; --gold-soft:#f6edd2;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:17px/1.65 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+  .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+  main{max-width:880px;margin:0 auto;padding:56px 22px 40px}
+  header{text-align:center}
+  .kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:.35em 0 .3em;font-weight:600}
+  .tagline{color:var(--muted);font-size:clamp(16px,2.4vw,19px);margin:0 auto 1.4em;max-width:640px;font-style:italic}
+  .authors{font-size:16px;line-height:1.9}
+  .authors .ai{color:var(--muted);font-size:15px}
+  .buttons{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px 0 8px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;
+    background:var(--ink);color:#fff;text-decoration:none;font-size:15px;font-weight:500}
+  .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .btn:hover{opacity:.88}
+  figure{margin:36px 0}
+  figure img,video{width:100%;display:block;border-radius:12px;border:1px solid var(--line);background:#1e2030}
+  figure img.light{background:#fff}
+  figcaption{color:var(--muted);font-size:14.5px;margin-top:10px;line-height:1.5}
+  h2{font-size:26px;font-weight:600;margin:56px 0 14px;padding-top:6px}
+  h2::before{content:"";display:block;width:36px;height:3px;background:var(--gold);border-radius:2px;margin-bottom:14px}
+  p{margin:0 0 1em}
+  .abstract{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;text-align:justify;hyphens:auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+  a.card:hover{transform:translateY(-2px);border-color:var(--blue)}
+  .card .go{margin-top:auto;padding-top:12px;font-size:14px;font-weight:600;color:var(--blue)}
+  .card.featured{border:1.5px solid var(--blue);background:linear-gradient(180deg,var(--blue-soft),var(--card) 70%);box-shadow:0 4px 14px rgba(47,111,176,.12)}
+  .card.featured .go{display:inline-block;align-self:flex-start;background:var(--blue);color:#fff;border-radius:999px;padding:6px 14px;margin-top:14px}
+  .badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:#8a6a12;font-size:11px;letter-spacing:.06em;vertical-align:1px}
+  .card .tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);font-weight:600}
+  .card h3{margin:.3em 0 .35em;font-size:19px;font-weight:600}
+  .card p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:640px){.two{grid-template-columns:1fr} main{padding-top:36px} .abstract{text-align:left;padding:18px}}
+  .nw{white-space:nowrap} .narrow{max-width:640px;margin-left:auto;margin-right:auto}
+  pre{background:#25272e;color:#e9e6de;border-radius:12px;padding:18px 20px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0}
+  .copy{float:right;font-size:13px;border:1px solid #4a4d57;background:transparent;color:#e9e6de;border-radius:6px;padding:3px 10px;cursor:pointer}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--gold-soft);padding:1px 5px;border-radius:4px}
+  .note{background:var(--blue-soft);border-radius:14px;padding:18px 22px}
+  .warn{background:var(--gold-soft);border-radius:14px;padding:14px 20px;font-size:15px}
+  ol,ul{padding-left:1.3em} li{margin:.3em 0}
+  footer{border-top:1px solid var(--line);margin-top:64px;padding-top:22px;color:var(--muted);font-size:14px;text-align:center}
+  footer a,main a:not(.btn):not(.card){color:var(--blue)}
+  .yt{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;margin-top:10px;background:#000}
+  .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="kicker sans">Perspective · November 30, 2026</div>
+  <h1>Mapping Curiosity: A Sphere Heard Only by Ear That Lets Us Watch People Learn a Space</h1>
+  <p class="tagline">Every cell of a sphere hums a fragment of its nearest landmark's melody. Players start knowing nothing; we record every turn and click to watch a map form.</p>
+  <div class="authors sans">
+    <span class="nw">Von Simmons<sup>*</sup></span> &nbsp;·&nbsp;
+    <span class="nw">Claude Opus 5.5<sup>†</sup></span><br>
+    <span class="ai"><sup>*</sup>Independent researcher · Contact: <a href="https://github.com/CorelliaLab/mapping_curiosity/issues">open an issue</a><br><sup>†</sup>Anthropic, AI collaborator (implementation)</span>
+  </div>
+  <div class="buttons sans">
+    <a class="btn" href="mapping_curiosity-perspective.pdf">Paper (PDF)</a>
+    <a class="btn alt" href="#video">Video</a>
+    <a class="btn alt" href="#try">Try it</a>
+    <a class="btn alt" href="#inspirations">Inspirations</a>
+    <a class="btn alt" href="https://github.com/CorelliaLab/mapping_curiosity">Code &amp; data</a>
+  </div>
+</header>
+
+<figure>
+  <img class="light" src="figures/fig_teaser.png" alt="Left: the sphere game with coloured patches and a cursor. Right: a replay of one stage on the unfolded sphere.">
+  <figcaption>Left: the game playing itself on a three-key stage. Right: the researcher's replay of a recorded stage on the unfolded sphere. Tints show which landmark's melody each cell carries; keys are red, signposts blue, quiet cells hatched.</figcaption>
+</figure>
+
+<h2>Abstract</h2>
+<div class="abstract">
+Infants do not just learn how to move; they learn how to explore, gathering information through action and using it to decide what to do next. We ask what that process looks like in adults when a space can only be known by ear. Mapping Curiosity is a browser game: a sphere of 150 cells, each of which plays a fragment of the melody of its nearest landmark when clicked. A short jingle names the landmarks to find, and nothing else is explained beyond the keys that turn the sphere. Because every cell carries sound, the surface forms a continuous <em>sound topology</em> with a few silent cells as anchors, and a player who learns it can climb toward a key instead of searching blindly. The game records every turn and click 30 times a second and compares each search with the shortest path. We fit a ladder of five choice models, from a random walk to a cognitive map, to every click, so that a change in strategy can be read from behavior. In simulation the fits recover the strategy that generated the clicks in 90% of stages, and a simulated cohort shows the intended shift from exploring to following sound. This is a perspective, not a result: we release the game, a stage designer, a session viewer, the analysis pipeline and a sample dataset, so that anyone can run the first real study.
+</div>
+
+<h2 id="video">Video</h2>
+<video controls playsinline preload="metadata" poster="media/poster.jpg">
+  <source src="media/mapping_curiosity.mp4" type="video/mp4">
+</video>
+<figcaption>About 90 seconds, with sound: the tutorial, a harder stage followed by ear, and the researcher's replay. Recorded from the real game playing itself.</figcaption>
+
+<h2 id="try">Try it in your browser</h2>
+<div class="warn sans">If you might take part in a study with this game, please play it before reading further or watching the demo. Knowing how it works changes what we can learn from you.</div>
+<div class="grid sans" style="margin-top:16px">
+  <a class="card featured" href="../?demo"><div class="tag">Demo <span class="badge">Watch</span></div><h3>Watch it play itself</h3><p>The auto-player turns the sphere, listens and clicks, with a visible cursor. Turn your sound on. Add <code>&amp;loop</code> to repeat.</p><span class="go">Run the demo →</span></a>
+  <a class="card" href="../"><div class="tag">Play</div><h3>Play as a participant</h3><p>Five stages, from a one-key tutorial to four keys in order. Only W A S D are explained. Headphones help.</p><span class="go">Play →</span></a>
+  <a class="card" href="../viewer.html?sample"><div class="tag">Viewer</div><h3>Replay the sample cohort</h3><p>Ten simulated sessions: a cohort chart, and a replay of every stage on the unfolded sphere.</p><span class="go">Open →</span></a>
+  <a class="card" href="../designer.html"><div class="tag">Designer</div><h3>Design a stage</h3><p>Place keys and signposts, compose motifs, mark quiet cells, see the sound field, and playtest.</p><span class="go">Open →</span></a>
+</div>
+
+<h2>What we found (in simulation)</h2>
+<figure class="narrow"><img class="light" src="figures/fig_field.png" alt="The sound field of one stage on the unfolded sphere"><figcaption>The sound topology of one stage. Every cell plays the opening notes of its nearest landmark's motif, fewer as it gets farther away, except a few quiet anchor cells.</figcaption></figure>
+<figure><img class="light" src="figures/fig_cohort.png" alt="Sample cohort efficiency and best model by tier"><figcaption>Ten simulated learners recorded from the real game: mean path efficiency rises from 0.10 to 0.31, and the best-fitting model shifts from explore to gradient. These are a program's sessions, not people's.</figcaption></figure>
+<figure class="narrow" style="max-width:420px"><img class="light" src="figures/fig_recovery.png" alt="Model recovery confusion matrix"><figcaption>Fitting five choice models to simulated players recovers the true strategy in 180 of 200 stages. Map players are sometimes read as gradient followers.</figcaption></figure>
+
+<h2>Run a study</h2>
+<p>The whole thing is a static website: no server, no install, no cost. Participants open a link and play for about ten minutes. At the end their browser downloads one session file and keeps a copy. Collect the files, open them in the viewer, and run the Python report for metric tables, model fits and figures.</p>
+<pre><code style="background:none;padding:0;color:inherit">cd analysis && pip install -e .
+python -m mapping_curiosity report '../data/*.json' --out report/</code></pre>
+
+<h2>Use it with your AI agent</h2>
+<div class="note">
+<p>This repository is meant to be handed to a coding agent as a starting brief. <a href="https://github.com/CorelliaLab/mapping_curiosity/blob/main/AGENTS.md"><code>AGENTS.md</code></a> explains the idea, the rules of the game and the models, what failed along the way, the open questions, and good first tasks.</p>
+<pre class="sans" style="margin-top:10px"><code style="background:none;padding:0;color:inherit">git clone https://github.com/CorelliaLab/mapping_curiosity
+cd mapping_curiosity
+# then tell your agent:
+"Read AGENTS.md, regenerate the figures, and pick an open question."</code></pre>
+</div>
+
+<h2 id="inspirations">Inspirations</h2>
+<p>These started the thought process. <b>They are not part of this project's work</b>; they're credited here so you can see where the idea came from.</p>
+<div class="two">
+  <div class="card">
+    <div class="tag sans">The spark</div>
+    <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/1MIyjUo-zF0" title="Inspiration video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <p class="sans" style="margin-top:10px">One of the main inspirations for the project. <span style="color:#b4442f">TODO(author): title, creator and a line on why it mattered.</span></p>
+  </div>
+  <a class="card" href="https://doi.org/10.1111/j.1467-8721.2008.00577.x">
+    <div class="tag sans">Learning to explore</div>
+    <h3 class="sans">Learning to Move</h3>
+    <p class="sans">Adolph, <i>Current Directions in Psychological Science</i> (2008). Infants learn not fixed solutions but how to explore each new situation, the question this game asks of adults.</p>
+    <span class="go sans">Read the paper →</span>
+  </a>
+</div>
+<a class="card sans" style="margin-top:16px" href="https://github.com/vs65497/vs65497.github.io">
+  <div class="tag">Where it started</div>
+  <h3>The original prototype (2024)</h3>
+  <p>A first browser version: a sphere of cells with hidden keys, jingle clues, a live trajectory map and a level-design panel. It was shelved as the design and the code grew too complex.</p>
+  <span class="go">See the code →</span>
+</a>
+
+<h2>Related work to spark ideas</h2>
+<p>Not a survey, just things that are fun to read next to this one: Tolman's cognitive maps, place and grid cells, Behrens and colleagues on maps for non-spatial knowledge, Gibson on exploratory behavior, Wu and colleagues on how people generalize while searching a grid, curiosity as information seeking in people and robots, Lederman and Klatzky's exploratory hand movements, and interactive perception in robotics. The paper has the references.</p>
+
+<h2>A note on how this was made</h2>
+<p>The idea began as a Rubik's cube to explore for hidden keys, became a sphere, and was shelved in 2024. The game, designer, viewer, analysis, experiments, figures, video and this page were rebuilt over two days in conversation with Claude Opus 5.5 (Anthropic), which wrote the implementation. The human author chose the direction, judged how it played, and made the calls, including filling the whole sphere with sound and making every clue literal after watching the demo. The format follows <a href="https://corellialab.github.io/slugbot/">Slugbot</a>.</p>
+
+<h2>Citation</h2>
+<pre><button class="copy sans" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('bib').innerText);this.textContent='Copied'">Copy</button><code id="bib" style="background:none;padding:0;color:inherit">@misc{mappingcuriosity2026,
+  title  = {Mapping Curiosity: A Sphere Heard Only by Ear That Lets Us Watch People Learn a Space},
+  author = {Simmons, Von and {Claude Opus 5.5}},
+  year   = {2026},
+  month  = nov,
+  note   = {Perspective},
+  url    = {https://corellialab.github.io/mapping_curiosity/perspective/}
+}</code></pre>
+
+<footer class="sans">
+  Code under <a href="https://github.com/CorelliaLab/mapping_curiosity/blob/main/LICENSE">MIT</a>; text, figures and video under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.<br>
+  Page style follows the <a href="https://corellialab.github.io/slugbot/">Slugbot</a> project page.
+</footer>
+</main>
+</body>
+</html>
